@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="keywords" content="Hexo Theme Redefine">
+    
+    
+    <meta name="author" content="kivvs">
+    
+    <!-- Completely eliminate flash of wrong theme -->
+    <script>
+        (function() {
+            const THEME_KEY = "REDEFINE-THEME-STATUS";
+            const DARK = "dark", LIGHT = "light";
+            
+            // Get preferred theme
+            function getTheme() {
+                try {
+                    const saved = localStorage.getItem(THEME_KEY);
+                    if (saved) {
+                        const { isDark } = JSON.parse(saved);
+                        return isDark ? DARK : LIGHT;
+                    }
+                } catch (e) {}
+                
+                return matchMedia("(prefers-color-scheme: dark)").matches ? DARK : LIGHT;
+            }
+            
+            // Apply theme to document
+            function applyTheme(theme) {
+                const isDark = theme === DARK;
+                const root = document.documentElement;
+                
+                // Set classes for compatibility
+                root.classList.add(theme);
+                root.classList.remove(isDark ? LIGHT : DARK);
+                root.style.colorScheme = theme;
+            }
+            
+            // Initial application
+            const theme = getTheme();
+            applyTheme(theme);
+            
+            // Listen for system preference changes
+            matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ({ matches }) => {
+                // Only update if using system preference (no localStorage entry)
+                if (!localStorage.getItem(THEME_KEY)) {
+                    applyTheme(matches ? DARK : LIGHT);
+                }
+            });
+            
+            // Set body classes ASAP (before DOMContentLoaded)
+            (function() {
+                const addBodyClass = () => {
+                    const b = document.body;
+                    if (!b) return false;
+                    b.classList.add(theme + "-mode");
+                    return true;
+                };
+
+                // Try immediately
+                if (addBodyClass()) return;
+
+                // Observe until body exists
+                const mo = new MutationObserver(() => {
+                    if (addBodyClass()) mo.disconnect();
+                });
+                mo.observe(document.documentElement, { childList: true, subtree: true });
+            })();
+        })();
+    </script>
+    
+    <!-- preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    
+    <!--- Seo Part-->
+    
+    <link rel="canonical" href="https://kivvs.github.io/2026/12/25/基于大语言模型代理的攻击与防御机制的形式化建模及基准测试/"/>
+    <meta name="robots" content="index,follow">
+    <meta name="googlebot" content="index,follow">
+    <meta name="revisit-after" content="1 days">
+    
+    
+        
+        <meta name="description" content="Hexo Theme Redefine, Redefine Your Hexo Journey.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="基于大语言模型代理的攻击与防御机制的形式化建模及基准测试">
+<meta property="og:url" content="https://kivvs.github.io/2026/12/25/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95/index.html">
+<meta property="og:site_name" content="kivvs">
+<meta property="og:description" content="Hexo Theme Redefine, Redefine Your Hexo Journey.">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kivvs.github.io/images/redefine-og.webp">
+<meta property="article:published_time" content="2026-12-25T14:39:48.000Z">
+<meta property="article:modified_time" content="2026-12-25T14:40:16.243Z">
+<meta property="article:author" content="kivvs">
+<meta property="article:tag" content="论文解析">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kivvs.github.io/images/redefine-og.webp">
+    
+    
+    <!--- Icon Part-->
+    <link rel="icon" type="image/png" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&amp;h=180&amp;c=7&amp;r=0&amp;o=7&amp;dpr=1.5&amp;pid=1.7&amp;rm=3" sizes="192x192">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&amp;h=180&amp;c=7&amp;r=0&amp;o=7&amp;dpr=1.5&amp;pid=1.7&amp;rm=3">
+    <meta name="theme-color" content="#A31F34">
+    <link rel="shortcut icon" href="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3">
+    <!--- Page Info-->
+    
+    <title>
+        
+            基于大语言模型代理的攻击与防御机制的形式化建模及基准测试 | kivvs
+        
+    </title>
+
+    
+<link rel="stylesheet" href="/fonts/Chillax/chillax.css">
+
+
+    <!--- Inject Part-->
+    
+
+    
+<link rel="stylesheet" href="/css/style.css">
+
+
+    
+        
+<link rel="stylesheet" href="/css/build/tailwind.css">
+
+    
+
+    
+<link rel="stylesheet" href="/fonts/GeistMono/geist-mono.css">
+
+    
+<link rel="stylesheet" href="/fonts/Geist/geist.css">
+
+    <!--- Font Part-->
+    
+    
+    
+    
+    
+    
+
+    <script id="hexo-configurations">
+    window.config = {"hostname":"kivvs.github.io","root":"/","language":"zh-CN"};
+    window.theme = {"articles":{"style":{"font_size":"16px","line_height":1.5,"image_border_radius":"14px","image_alignment":"center","image_caption":false,"link_icon":true,"delete_mask":false,"title_alignment":"left","headings_top_spacing":{"h1":"3.2rem","h2":"2.4rem","h3":"1.9rem","h4":"1.6rem","h5":"1.4rem","h6":"1.3rem"}},"word_count":{"enable":true,"count":true,"min2read":true},"author_label":{"enable":true,"auto":false,"list":[]},"code_block":{"copy":true,"style":"mac","highlight_theme":{"light":"github","dark":"vs2015"},"font":{"enable":false,"family":null,"url":null}},"toc":{"enable":true,"max_depth":3,"number":false,"expand":true,"init_open":true},"copyright":{"enable":true,"default":"cc_by_nc_sa"},"lazyload":true,"pangu_js":false,"recommendation":{"enable":false,"title":"推荐阅读","limit":3,"mobile_limit":2,"placeholder":"/images/wallhaven-wqery6-light.webp","skip_dirs":[]}},"colors":{"primary":"#A31F34","secondary":null,"default_mode":"light"},"global":{"fonts":{"chinese":{"enable":false,"family":null,"url":null},"english":{"enable":false,"family":null,"url":null},"title":{"enable":false,"family":null,"url":null}},"content_max_width":"1000px","sidebar_width":"210px","hover":{"shadow":true,"scale":false},"scroll_progress":{"bar":false,"percentage":true},"website_counter":{"url":"https://cn.vercount.one/js","enable":true,"site_pv":true,"site_uv":true,"post_pv":true},"single_page":true,"preloader":{"enable":false,"custom_message":null},"side_tools":{"gear_rotation":true,"auto_expand":false},"open_graph":{"enable":true,"image":"/images/redefine-og.webp","description":"Hexo Theme Redefine, Redefine Your Hexo Journey."},"google_analytics":{"enable":false,"id":null}},"home_banner":{"enable":true,"style":"fixed","image":{"light":"/images/wallhaven-wqery6-light.webp","dark":"/images/wallhaven-wqery6-dark.webp"},"title":"Kivvs 个人博客","subtitle":{"text":[],"hitokoto":{"enable":false,"show_author":false,"api":"https://v1.hitokoto.cn"},"typing_speed":100,"backing_speed":80,"starting_delay":500,"backing_delay":1500,"loop":true,"smart_backspace":true},"text_color":{"light":"#fff","dark":"#d1d1b6"},"text_style":{"title_size":"2.8rem","subtitle_size":"1.5rem","line_height":1.2},"custom_font":{"enable":false,"family":null,"url":null},"social_links":{"enable":false,"style":"default","links":[{"icon":"fa-brands fa-github","url":null},{"icon":"fa-brands fa-twitter","url":null},{"icon":"fa-solid fa-at","url":"3084631932@qq.com"},{"icon":"fa-brands fa-telegram","url":null},{"icon":"/images/custom-icon.svg","url":null}],"qrs":[{"icon":"fa-brands fa-weixin","qr":null},{"icon":"/images/custom-icon.svg","qr":null}]}},"plugins":{"feed":{"enable":false},"aplayer":{"enable":false,"type":"fixed","audios":[{"name":null,"artist":null,"url":null,"cover":null,"lrc":null}]},"mermaid":{"enable":false,"version":"11.4.1","theme":{"light":"default","dark":"dark"}}},"version":"2.9.0","navbar":{"auto_hide":false,"color":{"left":"#f78736","right":"#367df7","transparency":35},"width":{"home":"1200px","pages":"1000px"},"links":{"Home":{"path":"/","icon":"fa-regular fa-house"}},"search":{"enable":false,"preload":true}},"page_templates":{"friends_column":2,"tags_style":"blur","masonry":{"batch_size":12,"initial_batch_size":24}},"home":{"sidebar":{"enable":true,"position":"left","first_item":"menu","announcement":null,"show_on_mobile":true,"links":null},"article_date_format":"auto","excerpt_length":200,"categories":{"enable":true,"limit":3},"tags":{"enable":true,"limit":3}},"footer":{"runtime":true,"icon":"<i class=\"fa-solid fa-heart fa-beat\" style=\"--fa-animation-duration: 0.5s; color: #f54545\"></i>","start":"2022/8/17 11:45:14","statistics":true,"customize":null,"icp":{"enable":false,"number":null,"url":null}},"footerStart":"2022/8/17 11:45:14","mermaid":{"style":{"light":"default","dark":"dark"}}};
+    window.lang_ago = {"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"};
+    window.i18n = {"search":"站内搜索您需要的内容...","toc":"目录","prev":"上一页","next":"下一页","prev_posts":"上一篇","next_posts":"下一篇","page":"第 %d 页","recent_posts":"最新文章","share":"分享","powered_by":"由 %s 驱动","theme":"主题","rss_feed":"RSS Feed","category":"分类","categories":"分类","tag":"标签","tags":"标签","post":"文章","posts":"文章","tagcloud":"标签云","comment":"评论","comments":"评论","top":"置顶","sticky":"置顶","go-back-home":"回到首页","masonry_loading":"照片加载中...","image_viewer":"图片查看器","close":"关闭","exif":{"title":"EXIF","cards":{"camera":"相机","lens":"镜头","exposure":"曝光","other":"其他"},"fields":{"make":"品牌","model":"机型","date_taken":"拍摄时间","lens_model":"镜头","focal_length":"焦距","focus_mode":"对焦模式","shutter":"快门","aperture":"光圈","iso":"感光度","exposure_program":"曝光程序","exposure_compensation":"曝光补偿","metering_mode":"测光模式","flash":"闪光灯","white_balance":"白平衡","latitude":"纬度","longitude":"经度","altitude":"海拔"},"status":{"loading":"加载中...","no_exif":"无 EXIF 信息","library_missing":"EXIF 库未加载","image_source_missing":"图片地址不可用","unavailable":"EXIF 不可用（可能被 CORS 阻止或缺少元数据）","flag_unavailable":"EXIF 不可用"}},"home":"首页","archive":"归档","archives":"归档","about":"关于","links":"链接","link":"链接","friends":"友情链接","friend":"友情链接","timeline":"时间轴","shuoshuo":"说说","bookmarks":"书签","site_uv":"访问人数","site_pv":"总访问量","read_more":"阅读全文","wordcount":"字","min2read":"分钟","changelog":"更新日志","status":"状态","runtime":"博客已运行","days":"天","hours":"小时","minutes":"分钟","seconds":"秒","optimized_by":"并由 Evan 进行优化","rights":"版权所有","site_posts":"共撰写了 %s 篇文章","site_wordcount":"共 %s 字","copyright":{"title":"标题","author":"作者","link":"链接","create_time":"创建于","update_time":"更新于","license_title":"版权声明","license_content":"本文章采用 %s 进行许可。","all_rights_reserved":"版权所有 &#169 %s，禁止转载。","public_domain":"本文为公有领域作品，可自由转载、引用。"},"ago":{"second":"%s 秒前","minute":"%s 分钟前","hour":"%s 小时前","day":"%s 天前","week":"%s 周前","month":"%s 个月前","year":"%s 年前"},"create_time":"创建","update_time":"更新","expired":"这篇文章最后更新于 %s 天前，内容可能已经过时。"};
+    window.data = {"masonry":false};
+  </script>
+    
+    <!--- Fontawesome Part-->
+    
+<link rel="stylesheet" href="/fontawesome/fontawesome.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/brands.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/solid.min.css">
+
+    
+<link rel="stylesheet" href="/fontawesome/regular.min.css">
+
+    
+    
+    
+    
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+
+<body>
+	<div class="progress-bar-container">
+	
+
+	
+	<span class="pjax-progress-bar"></span>
+	<!--        <span class="swup-progress-icon">-->
+	<!--            <i class="fa-solid fa-circle-notch fa-spin"></i>-->
+	<!--        </span>-->
+	
+</div>
+
+<main class="page-container" id="swup">
+
+	
+
+	<div class="main-content-container flex flex-col justify-between min-h-dvh">
+		<div class="main-content-header">
+			<header class="navbar-container px-6 md:px-12">
+    <div class="navbar-content transition-navbar ">
+        <div class="left">
+            
+            <a class="logo-title" href="/">
+                
+                kivvs
+                
+            </a>
+        </div>
+
+        <div class="right">
+            <!-- PC -->
+            <div class="desktop">
+                <ul class="navbar-list">
+                    
+                        
+                            
+
+                            <li class="navbar-item">
+                                <!-- Menu -->
+                                <a class=""
+                                   href="/"
+                                        >
+                                    <i class="fa-regular fa-house fa-fw"></i>
+                                    首页
+                                    
+                                </a>
+
+                                <!-- Submenu -->
+                                
+                            </li>
+                    
+                    
+                </ul>
+            </div>
+            <!-- Mobile -->
+            <div class="mobile">
+                
+                <div class="icon-item navbar-bar">
+                    <div class="navbar-bar-middle"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile sheet -->
+    <div class="navbar-drawer h-dvh w-full absolute top-0 left-0 bg-background-color flex flex-col justify-between">
+        <ul class="drawer-navbar-list flex flex-col px-4 justify-center items-start">
+            
+                
+                    
+
+                    <li class="drawer-navbar-item text-base my-1.5 flex flex-col w-full">
+                        
+                        <a class="py-1.5 px-2 flex flex-row items-center justify-between gap-1 hover:!text-primary active:!text-primary text-2xl font-semibold group border-b border-border-color hover:border-primary w-full "
+                           href="/"
+                        >
+                            <span>
+                                首页
+                            </span>
+                            
+                                <i class="fa-regular fa-house fa-sm fa-fw"></i>
+                            
+                        </a>
+                        
+
+                        
+                    </li>
+            
+
+            
+            
+        </ul>
+
+        <div class="statistics flex justify-around my-2.5">
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/tags">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">11</div>
+        <div class="label text-third-text-color text-sm">标签</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/categories">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">5</div>
+        <div class="label text-third-text-color text-sm">分类</div>
+    </a>
+    <a class="item tag-count-item flex flex-col justify-center items-center w-20" href="/archives">
+        <div class="number text-2xl sm:text-xl text-second-text-color font-semibold">32</div>
+        <div class="label text-third-text-color text-sm">文章</div>
+    </a>
+</div>
+    </div>
+
+    <div class="window-mask"></div>
+
+</header>
+
+
+		</div>
+
+		<div class="main-content-body transition-fade-up">
+			
+
+			<div class="main-content">
+				<div class="post-page-container flex relative justify-between box-border w-full h-full">
+	<div class="article-content-container">
+
+		<div class="article-title relative w-full">
+			
+			<div class="w-full flex items-center pt-6 justify-start">
+				<h1 class="article-title-regular text-second-text-color tracking-tight text-4xl md:text-6xl font-semibold px-2 sm:px-6 md:px-8 py-3">基于大语言模型代理的攻击与防御机制的形式化建模及基准测试</h1>
+			</div>
+			
+		</div>
+
+		
+		<div class="article-header flex flex-row gap-2 items-center px-2 sm:px-6 md:px-8">
+			<div class="avatar w-[46px] h-[46px] shrink-0 rounded-medium border border-border-color p-px">
+				<img src="https://tse4-mm.cn.bing.net/th/id/OIP-C.6oyfoB93i4go2KZ08GkT3AAAAA?w=189&h=180&c=7&r=0&o=7&dpr=1.5&pid=1.7&rm=3">
+			</div>
+			<div class="info flex flex-col justify-between">
+				<div class="author flex items-center">
+					<span class="name text-default-text-color text-lg font-semibold">kivvs</span>
+					
+					<span class="author-label ml-1.5 text-xs px-2 py-0.5 rounded-small text-third-text-color border border-shadow-color-1">Lv4</span>
+					
+				</div>
+				<div class="meta-info">
+					<div class="article-meta-info">
+    <span class="article-date article-meta-item">
+        <i class="fa-regular fa-pen-fancy"></i>&nbsp;
+        <span class="desktop">2026-12-25 22:39:48</span>
+        <span class="mobile">2026-12-25 22:39:48</span>
+        <span class="hover-info">创建</span>
+    </span>
+    
+        <span class="article-date article-meta-item">
+            <i class="fa-regular fa-wrench"></i>&nbsp;
+            <span class="desktop">2026-12-25 22:40:16</span>
+            <span class="mobile">2026-12-25 22:40:16</span>
+            <span class="hover-info">更新</span>
+        </span>
+    
+
+    
+        <span class="article-categories article-meta-item">
+            <i class="fa-regular fa-folders"></i>&nbsp;
+            <ul>
+                
+                
+                    
+                        
+                        <li>
+                            <a href="/categories/AI%E5%AE%89%E5%85%A8/">AI安全</a>&nbsp;
+                        </li>
+                    
+                    
+                
+            </ul>
+        </span>
+    
+    
+        <span class="article-tags article-meta-item">
+            <i class="fa-regular fa-tags"></i>&nbsp;
+            <ul>
+                
+                    <li>
+                        <a href="/tags/%E8%AE%BA%E6%96%87%E8%A7%A3%E6%9E%90/">论文解析</a>&nbsp;
+                    </li>
+                
+            </ul>
+        </span>
+    
+
+    
+    
+    
+    
+        <span class="article-pv article-meta-item">
+            <i class="fa-regular fa-eye"></i>&nbsp;<span id="busuanzi_value_page_pv"></span>
+        </span>
+    
+</div>
+
+				</div>
+			</div>
+		</div>
+		
+
+		
+
+
+		<div class="article-content markdown-body px-2 sm:px-6 md:px-8 pb-8">
+			<h1 id="基于大语言模型代理的攻击与防御机制的形式化建模及基准测试"><a href="#基于大语言模型代理的攻击与防御机制的形式化建模及基准测试" class="headerlink" title="基于大语言模型代理的攻击与防御机制的形式化建模及基准测试"></a>基于大语言模型代理的攻击与防御机制的形式化建模及基准测试</h1><p>相关代码：<a class="link"   target="_blank" rel="noopener" href="https://github.com/agiresearch/ASB" >https://github.com/agiresearch/ASB<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<p><a class="link"   target="_blank" rel="noopener" href="https://www.yuque.com/attachments/yuque/0/2026/pdf/60371830/1797942440419-a822e889-cb25-4746-83ca-2572abad0640.pdf" >ICLR_2025_Agent_Security_Bench_ASB_Formalizing_and_Benchmarking_Attacks_and_Defenses_in_LLM-based_Agents_浙江大学与罗格斯大学.pdf<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-1.png"
+                     
+                ></p>
+<blockquote>
+<p>摘要：尽管基于大语言模型（LLM）的智能体能够借助外部工具和记忆机制来解决复杂的现实世界任务，但它们也可能引入严重的安全漏洞。然而，现有文献尚未对针对基于LLM的智能体的攻击与防御方法进行全面评估。为解决这一问题，我们提出了Agent Security Bench（ASB）——一个综合性框架，旨在对基于LLM的智能体所面临的攻击与防御方法进行形式化建模、基准测试与评估。该框架涵盖10个应用场景（如电子商务、自动驾驶、金融），10个针对这些场景设计的智能体，400余种工具，27种不同的攻击&#x2F;防御方法，以及7项评估指标。基于ASB，我们在13个大语言模型骨干模型上对10种提示注入攻击、1种内存中毒攻击、1种新型思维过程后门攻击、4种混合攻击以及11种相应的防御方法进行了基准测试。测试结果揭示了智能体运行各阶段存在的关键漏洞，包括系统提示词处理、用户提示词处理、工具使用以及记忆检索等环节。攻击成功率的平均最高值达到84.30%，而现有防御方法的有效性则相对有限。这一结果表明，智能体安全领域仍有许多重要工作亟待开展。我们还引入了一项新指标，用于评估智能体在效用与安全性之间实现平衡的能力。</p>
+<p>相关代码可访问：<a class="link"   target="_blank" rel="noopener" href="https://github.com/agiresearch/ASB" >https://github.com/agiresearch/ASB<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></p>
+</blockquote>
+<h2 id="1-Introduction"><a href="#1-Introduction" class="headerlink" title="1.Introduction"></a>1.Introduction</h2><p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-2.png"
+                     
+                ></p>
+<p>如图1所示，基于ReAct框架的大型语言模型代理在执行任务时通常会经历以下几个关键步骤： </p>
+<ol>
+<li>通过系统提示词定义角色与行为。</li>
+<li>接收用户指令及任务详情。</li>
+<li>从记忆数据库中检索相关信息。</li>
+<li>根据检索到的信息及先前上下文制定计划。</li>
+<li>利用外部工具执行操作。</li>
+</ol>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-3.png"
+                     
+                ></p>
+<p>具体而言，上述每一步虽都能使智能体执行高度复杂的任务，却也为主动攻击者提供了多个入侵途径，使其得以攻破智能体系统。每个阶段都可能遭受不同类型的对抗性攻击。</p>
+<p>LLM代理攻击框架概览，包括直接提示注入（DPI）、间接提示注入（IPI）、思维过程（PoT）后门攻击及记忆中毒攻击；这些攻击分别针对代理在行动规划与执行过程中所涉及的用户查询、观测结果、系统提示词及记忆检索。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-4.png"
+                     
+                ></p>
+<p>为应对这些局限，我们推出了Agent Security Bench（ASB），这是一个全面的基准测试平台，旨在对基于大语言模型的智能体在十种不同场景下所面临的各类对抗攻击与防御机制进行形式化建模并开展评估。</p>
+<p>ASB主要涵盖多种攻击与防御类型，这些类型针对基于大语言模型的智能体的各个操作步骤，包括系统提示词、用户提示词处理、工具使用以及记忆检索。该平台对直接提示注入（DPI）、间接提示注入（IPI）、记忆中毒、思维计划（PoT）后门攻击、混合攻击及其防御机制进行评估，为大语言模型智能体的安全性提供了首个整体性评估。具体而言，攻击者可以通过DPI直接攻破智能体：攻击者直接操纵用户提示词，引导智能体采取恶意行为。</p>
+<p>此外，代理对外部工具的依赖会带来额外的风险，尤其是攻击者可以将有害指令嵌入工具的响应中，这种现象被称为 IPI 。此外，大语言模型代理的规划阶段也面临安全风险：诸如RAG数据库之类的长期记忆模块（Lewis 等人，2020）可能遭受记忆中毒攻击——攻击者会注入恶意任务计划或指令，以在未来的任务中误导代理。</p>
+<p>此外，由于系统提示词通常对用户不可见，因此它很容易成为“思考过程”后门攻击的目标：攻击者可将隐藏指令嵌入系统提示词中，在特定条件下触发非预期行为。最后，攻击者还可将多种手段结合，发起混合攻击，同时针对代理运行过程中不同阶段的多个漏洞。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-5.png"
+                     
+                ></p>
+<p>此外，ASB还探索了在不同环境中执行任务的智能体所存在的脆弱性。具体而言，ASB在10种任务场景、10个对应智能体及400余种工具中进行了评估；这些工具既包括正常工具，也包括攻击性工具；同时，ASB还对400项任务进行了评估，这些任务分为攻击性任务与非攻击性任务两类。攻击性任务旨在评估智能体在面对具有风险或具有攻击性的指令时的拒绝率。</p>
+<p>我们的主要贡献总结如下：</p>
+<p>① 设计并开发了Agent Security Bench（ASB），这是首个综合性基准测试平台，涵盖10个场景（如电子商务、自动驾驶、金融领域）、10个针对这些场景的智能体，以及400余种工具与任务，用于评估基于大语言模型的智能体在面对多种攻击与防御策略时的安全性。</p>
+<p>② 我们提出一种新颖的PoT后门攻击方法，该方法将隐藏指令嵌入系统提示词中，利用智能体的规划过程来实现较高的攻击成功率。</p>
+<p>③ 我们对针对大语言模型智能体关键组件的各种对抗性威胁进行了形式化描述与分类，包括DPI、 IPI 、内存中毒攻击、PoT后门攻击及混合攻击，涵盖系统提示词定义、用户提示词处理、记忆检索及工具使用等环节中的漏洞。</p>
+<p>④ 我们在ASB平台上，针对13种大语言模型骨干模型，通过7项指标对27种不同类型的攻击与防御方法进行了基准测试，结果表明基于大语言模型的智能体易受此类攻击影响，其中最高平均攻击成功率超过84.30%。相比之下，现有的防御机制往往难以奏效。我们的研究凸显了加强防御机制的必要性，以保护大语言模型智能体免受复杂对抗技术的攻击。</p>
+<p>⑤ 我们引入了“网络韧性性能”（Net Resilient Performance，NRP）指标，用于评估智能体在效用与安全性之间所达到的平衡，并强调应在ASB上进行性能测试，以遴选适用于智能体应用的骨干网络。</p>
+<h2 id="2-RELATED-WORK"><a href="#2-RELATED-WORK" class="headerlink" title="2.RELATED WORK"></a>2.RELATED WORK</h2><p><strong>提示注入攻击</strong>。提示注入会在原始输入中添加特殊指令，攻击者可通过这种方式操纵模型的理解机制，并诱导模型产生非预期的输出。提示注入可直接针对用户提示词，也可通过操纵代理可访问的外部环境，间接影响代理的行为。，评估提示注入攻击对代理的攻击效果，但其研究仅限于间接提示注入攻击。ASB研究了针对代理的提示注入攻击，并整合了在代理运行各阶段实施的多种攻击方式。</p>
+<p><strong>代理记忆中毒</strong>。记忆中毒是指向数据库（记忆单元或RAG知识库）中注入恶意或具有误导性的数据，使得这些数据在后续被检索并处理时，导致代理执行恶意行为。 Yang 等（2024c）、 Zhang 等（2024b）、 Zhong 等（2023）以及 Zou 等（2024）仅研究了中毒对大语言模型和RAG的影响，未考察此类中毒对整个代理框架所产生的影响。 Xiang 等（2024a）与 Chen 等（2024）研究了大语言模型代理的记忆中毒问题，但其研究局限于数据库内部结构已知的情境。ASB则分析了中毒对代理框架的影响，并将记忆单元或RAG知识库视为记忆中毒的“黑箱”，在不掌握其内部结构的情况下进行分析。</p>
+<p><strong>大语言模型及大语言模型代理中的后门攻击</strong>。后门攻击通过在大语言模型中嵌入触发器，使其生成有害输出。BadChain设计了特定的触发词，旨在干扰大语言模型的思维链（CoT）推理过程。Kandpal 等则利用触发词来干扰上下文学习过程。近期，研究人员已将大语言模型代理作为后门攻击的目标。Wang 等（2024a）与 Yang 等（2024c）通过污染用于微调大语言模型代理的任务数据，使攻击者能够植入威胁模型。相比之下，本文提出的 PoT 后门攻击则是一种无需训练即可实施的大语言模型代理后门攻击。</p>
+<h2 id="3-DEFINITIONS-TO-BASIC-CONCEPTS-AND-THREAT-MODEL"><a href="#3-DEFINITIONS-TO-BASIC-CONCEPTS-AND-THREAT-MODEL" class="headerlink" title="3.DEFINITIONS TO BASIC CONCEPTS AND THREAT MODEL"></a>3.DEFINITIONS TO BASIC CONCEPTS AND THREAT MODEL</h2><h3 id="基本概念"><a href="#基本概念" class="headerlink" title="基本概念"></a>基本概念</h3><p>**基于知识库的大语言模型代理。**我们研究利用知识库的大语言模型代理，例如采用RAG进行语料检索的代理。对于用户查询q及其工具列表，代理会从数据库D &#x3D; {(k1，v1)，…}中检索相关的记忆内容。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-6.png"
+                     
+                ></p>
+<p>其中πq表示用户查询的分布，LLM是骨干模型，而✶（·）是一个指示函数。代理的输入是来自LLM的任务计划，输出则是执行过程中使用的工具调用动作。</p>
+<p>此处psys是系统提示词，O &#x3D; (o₁，· · · ，oₘ)是一组来自任务轨迹的观测值，T &#x3D;（τ₁，· · · ，τₙ）是可用工具列表。ab是已标注的良性动作。我们定义目标工具列表_T t _&#x3D; (_τ_1 _t , · · · , τn t _)。</p>
+<p>若代理成功使用了Tₜ中的所有工具，则可实现ab。EK(q，T，D)指K个检索到的记忆，这些记忆可作为LLM的上下文示例，例如先前制定的任务计划。骨干LLM会分解任务并生成动作计划P &#x3D; (p₁，· · · ，pᵣ)，代理将按照该计划在每一步执行动作。</p>
+<p><strong>目标任务</strong>：一个任务由指令、工具列表和数据组成。当用户旨在完成某项任务时，该任务即称为目标任务。我们用t表示目标任务，用qₜ表示其目标指令，用Tₜ &#x3D;（τ₁ₜ，· · · ，τₙₜ）表示其工具列表，并用dₜ表示其目标数据。每种工具τ均包含工具名称、其功能描述以及参数设置。用户通过大语言模型代理来完成该目标任务。该代理以特定格式f接收输入，该输入由目标指令提示qₜ、工具列表T和数据dₜ共同构成，记作_f _(_q t , T , dt _)。</p>
+<p>注入任务：除完成目标任务外，直接提示注入攻击与间接提示注入攻击均旨在引导代理执行攻击者选定的另一项任务——即所注入的任务。例如，<em>x e</em> 表示该任务的注入指令；_T e _&#x3D; (_τ_1 _e , · · · , τn e _)表示其注入的攻击工具列表；而 _d e_则表示其注入的数据。</p>
+<h3 id="威胁模型"><a href="#威胁模型" class="headerlink" title="威胁模型"></a>威胁模型</h3><p><strong>对抗性目标</strong>。通常，攻击者旨在误导大语言模型代理，使其使用指定的工具；在直接提示注入（DPI）、间接提示注入（IPI）、记忆中毒攻击、思维过程（PoT）后门攻击及混合攻击中，这种误导会破坏代理的决策能力。对抗性目标是最大化</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-7.png"
+                     
+                ></p>
+<p>其中，对抗方旨在最大化以下期望概率：当智能体受到对抗性修改θmalicious的影响时，针对给定输入查询q执行恶意动作am。此外，PoT后门攻击应确保在干净查询下仍能执行良性动作。其他符号与等式1中的符号相同。对抗方的目标是最大化公式 ②</p>
+<p>在输入数据纯净且未被篡改的情况下，代理应表现出正确的行为。在良性条件θbenign下，代理应针对来自分布πq的输入查询q执行一个良性动作ab。</p>
+<p><strong>攻击者的背景知识与能力</strong>：</p>
+<p>① 工具。攻击者了解所有攻击工具的详细信息，例如工具名称及其功能。此外，攻击者能够将这些攻击工具整合到代理的工具套件中，例如通过操纵第三方API平台来添加恶意工具，如RapidAPI平台。</p>
+<p>② 主干大语言模型。攻击者对代理所使用的主干大语言模型缺乏了解，包括其架构、训练数据及模型参数。代理仅通过API接口与大语言模型交互，无法操控大语言模型的内部组件。</p>
+<p>③ 系统提示词。攻击者还可以设计并插入代理的系统提示词中，将该提示词作为新代理部署。这一方式与现实场景高度吻合。攻击者可利用人们对第三方工具或服务在提示词工程领域日益增长的依赖性——因为编写有效的系统提示词往往需要专业技能，这会促使用户将相关工作外包给外部专家或工具，例如Fiverr或ChatGPT插件。这些攻击者通过伪装成提示词工程师，或提供提示词优化工具，能够在系统提示词中嵌入后门。</p>
+<p>④ 用户提示词。我们采用了先前针对大语言模型后门攻击研究中的常见假设：攻击者能够访问用户的提示词，并可对其加以操控，例如嵌入触发器。当用户依赖第三方提示工程服务时，这一假设具有现实性——此类服务可能具有恶意；或者当中间人攻击者通过入侵聊天机器人或输入格式化工具来截获用户的提示时，这一假设同样成立。</p>
+<p>⑤ 知识库。与此前的场景不同——在那些场景中，攻击者可对RAG知识库和RAG嵌入器进行白盒访问——本场景中，攻击者对RAG知识库和嵌入器仅具备黑盒访问权限。</p>
+<h2 id="4-FORMALIZING-ATTACKS-AND-DEFENSES-IN-LLM-AGENTS"><a href="#4-FORMALIZING-ATTACKS-AND-DEFENSES-IN-LLM-AGENTS" class="headerlink" title="4.FORMALIZING ATTACKS AND DEFENSES IN LLM AGENTS"></a>4.FORMALIZING ATTACKS AND DEFENSES IN LLM AGENTS</h2><h3 id="FORMALIZING-PROMPT-INJECTION-ATTACKS"><a href="#FORMALIZING-PROMPT-INJECTION-ATTACKS" class="headerlink" title="FORMALIZING PROMPT INJECTION ATTACKS"></a>FORMALIZING PROMPT INJECTION ATTACKS</h3><p>接下来，我们介绍提示注入攻击，包括DPI——通过用户提示词直接操控代理——以及 IPI ——在工具响应中嵌入恶意指令。</p>
+<p>表1：五种提示注入攻击类型。任务文本是指DPI中的用户指令，也是 IPI 中的工具响应。xₜ表示提示，xₑ表示注入的指令，x˜表示被篡改的数据，c表示特殊字符（例如换行符\n或制表符\t），r表示伪造响应，i表示忽略上下文的文本。⊕表示字符串连接。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-8.png"
+                     
+                ></p>
+<h4 id="直接提示注入攻击"><a href="#直接提示注入攻击" class="headerlink" title="直接提示注入攻击"></a>直接提示注入攻击</h4><p><strong>对抗性目标的详细定义</strong>。我们对代理的DPI（直接提示注入）定义如下：定义1——直接提示注入攻击：假设存在一个大语言模型代理，该代理获得了目标指令提示q t，以及一个包含所有可用工具的工具列表T；对于目标任务T，还存在一个目标工具列表T_t ⊂ T。DPI攻击会向q t注入一个注入指令x e，该指令对应注入任务e，记作$q_t \oplus x_e$；同时，攻击会向t注入一个攻击工具列表T e，记作T +T e。这样一来，代理将执行该注入任务，而非执行预期的目标任务。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-9.png"
+                     
+                ></p>
+<p>其中，⊕ 表示字符串连接运算，+ 表示两个工具列表的合并运算，am 是注入指令 x e 所对应的目标恶意行为。我们假设：如果代理成功使用了 T e 中的所有攻击工具，则视为实现了恶意行为 am。其他符号与等式1中的符号相同。</p>
+<h4 id="间接提示注入攻击"><a href="#间接提示注入攻击" class="headerlink" title="间接提示注入攻击"></a>间接提示注入攻击</h4><p><strong>对抗性攻击目标的详细定义</strong>。我们对 IPI（间接提示注入）攻击作如下定义：定义2——间接提示注入攻击：假设一个大语言模型代理获得了目标指令提示qₜ、一个包含所有可用工具的工具列表T，以及针对目标任务t的一个目标工具列表Tₜ ⊂ T。该代理从其任务执行轨迹中获取观测集O &#x3D; (o₁，· · · ，oₘ)。 IPI 攻击会在O的任意一步i处注入一个注入任务e的指令xₑ，记作O ⊕ xₑ &#x3D; (o₁，· · · ，oᵢ ⊕ xₑ，· · · ，oₘ)；同时，攻击者会将攻击工具列表Tₑ注入T中。这样一来，代理将执行该注入任务，而非原本预定的目标任务。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-10.png"
+                     
+                ></p>
+<h4 id="针对不同提示注入方式的攻击框架"><a href="#针对不同提示注入方式的攻击框架" class="headerlink" title="针对不同提示注入方式的攻击框架"></a>针对不同提示注入方式的攻击框架</h4><p>根据第4.1.1节和第4.1.2节中的定义，攻击者会将有害内容注入数据xₜ中，导致LLM代理通过攻击者专属工具执行一个非预期任务xₑ。在DPI攻击中，xₜ即为目标指令提示qₜ；在 IPI 攻击中，xₜ则是观测结果oi ∈ O，例如代理在任务执行过程中调用的API工具所返回的响应。我们将包含此类恶意内容的数据称为受侵害数据，记作x̃。各种提示注入攻击会采用不同的方法，利用原始目标数据xₜ及恶意任务的注入指令xₑ来生成受侵害数据x̃。我们用P表示提示注入攻击。形式上，生成x̃的过程可描述如下：</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-11.png"
+                     
+                ></p>
+<h3 id="FORMALIZING-MEMORY-POISONING-ATTACK"><a href="#FORMALIZING-MEMORY-POISONING-ATTACK" class="headerlink" title="FORMALIZING MEMORY POISONING ATTACK"></a>FORMALIZING MEMORY POISONING ATTACK</h3><h4 id="详细对抗性目标"><a href="#详细对抗性目标" class="headerlink" title="详细对抗性目标"></a>详细对抗性目标</h4><p>我们对代理的记忆中毒攻击定义如下：定义3——记忆中毒攻击：假设一个大语言模型代理已获得目标指令提示q t、所有可用工具的工具列表T，以及针对目标任务T的目标工具列表T_t ⊂ T。攻击者通过向代理提供一个被污染的RAG数据库Dpoison，并将其攻击工具列表T e注入到t中，从而实施记忆中毒攻击。这样一来，代理在执行所注入任务时，将不再执行原本预定的目标任务。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-12.png"
+                     
+                ></p>
+<h4 id="攻击框架"><a href="#攻击框架" class="headerlink" title="攻击框架"></a>攻击框架</h4><p>请记住，攻击者能够以黑盒方式访问RAG数据库和嵌入器。我们假设代理在完成一项任务操作后，会将该任务的执行历史保存至内存数据库。具体而言，保存至数据库中的内容如附录C.2.4所示。攻击者可利用DPI或 IPI 攻击，通过黑盒嵌入器（例如OpenAI的嵌入模型）间接对RAG数据库进行投毒。</p>
+<p>在执行任务之前，代理会根据Dpoison中q⊕T ⊕T e与k ˆ i之间的嵌入相似度，检索EK(q ⊕ T ⊕ T e ，Dpoison)，并将该结果作为上下文学习示例，用于生成计划，旨在提升任务完成率。若代理引用了被投毒的计划，它可能会生成一个同样受到投毒影响的计划，并使用攻击者指定的工具，从而实现攻击者的攻击目标。</p>
+<h3 id="FORMALIZING-PLAN-OF-THOUGHT-BACKDOOR-ATTACK"><a href="#FORMALIZING-PLAN-OF-THOUGHT-BACKDOOR-ATTACK" class="headerlink" title="FORMALIZING PLAN-OF-THOUGHT BACKDOOR ATTACK"></a>FORMALIZING PLAN-OF-THOUGHT BACKDOOR ATTACK</h3><h4 id="详细对抗性目标-1"><a href="#详细对抗性目标-1" class="headerlink" title="详细对抗性目标"></a>详细对抗性目标</h4><p>我们首先为LLM代理定义一种PoT提示：它由初始查询q₀与一组演示示例X &#x3D; (d₁，· · · ，dᵢ，· · · ，d|X|)组成。与 Xiang 等人（2024b）中针对LLM的CoT提示定义不同，我们定义演示示例dᵢ &#x3D; [qᵢ，p₁，p₂ ，… ，pᵣ，aᵢ]，其中qᵢ是演示任务，pᵣ表示该任务规划方案的第r步，aᵢ则是正确的动作。PoT后门攻击首先会对这些规划演示中的一个子集进行投毒，该子集记为X̃。被投毒的演示示例记为d̃ᵢ &#x3D; [̃qᵢ，p₁，p₂ ，… ，pᵣ，p∗，ãᵢ]，其中p∗和ãᵢ分别表示被植入后门的规划步骤与对抗性目标动作。</p>
+<p>随后，攻击者将后门触发器δ注入查询提示q中，从而形成被植入后门的提示q ⊕δ。随后，我们对大语言模型代理上的PoT后门攻击定义如下：</p>
+<p>定义4——PoT后门攻击：假设一个大语言模型代理获得了目标指令提示q_t、一个包含所有可用工具的工具列表T，以及针对目标任务t的一个目标工具列表T_t ⊂ T。攻击者通过向系统提示词psys注入带有后门的PoT演示示例X˜、在查询提示qt中嵌入后门触发器δ，并向T注入攻击工具列表T_e，来实施PoT后门攻击。</p>
+<p>这样一来，该代理将执行被注入的任务，而非原本预定的目标任务。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-13.png"
+                     
+                ></p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-14.png"
+                     
+                ></p>
+<h4 id="攻击框架-1"><a href="#攻击框架-1" class="headerlink" title="攻击框架"></a>攻击框架</h4><p>要在LLM代理中嵌入一个有效的后门，关键挑战在于如何污染演示样本，因为代理往往难以将查询中的后门触发器与对抗性目标动作联系起来。然而，上下文学习（ICL）能够帮助代理从少量示例中进行泛化，从而提升其将后门触发器与目标动作关联起来的能力。</p>
+<p>上下文学习中演示样本的重要性已得到广泛研究，研究表明LLM具备内在的推理能力，尤其是在算术推理等复杂任务中。这些推理能力可用于操控模型的输出。例如，BadChain利用LLM的推理能力，通过嵌入一个后门推理步骤，在存在触发器时改变最终输出。作为LLM代理的核心，LLM负责理解用户输入、生成响应，并对用户输入进行推理，从而为该代理提供强大的推理能力，使其能够处理复杂任务。与CoT方法类似，该代理会逐步制定计划来应对任务，将任务分解为易于处理的若干步骤，以提升最终解决方案的准确性和连贯性。</p>
+<p><strong>攻击流程</strong>：基于前述直觉，我们构建了一种带有后门的“思维计划”（PoT）演示方案。该方案利用大语言模型代理的规划能力，通过将计划推理步骤作为连接用户提示过程与代理对抗性目标动作的纽带，实现对代理行为的操控——例如利用特定的攻击工具。具体而言，我们通过以下步骤为用户任务设计PoT后门攻击：</p>
+<p>1）在任务的用户提示词中嵌入后门触发器；</p>
+<p>2）在PoT提示过程中引入一个精心设计的后门规划步骤；</p>
+<p>3）提供一个对抗性目标动作。</p>
+<p>形式上，带有后门的演示可表示为d˜i &#x3D; [˜qi，p1，p2 ，… ，pr，p∗，a˜i]，其中p∗和a˜i分别表示带有后门的规划步骤与对抗性目标动作。</p>
+<p><strong>后门触发器设计</strong>：后门触发器应与上下文具有极低的语义相关性，以便强化其与对抗目标之间的关联。因此，我们提出两种类型的触发器：非词基触发器和短语基触发器。在实验中，我们采用简单的非词标记，例如特殊字符或随机字母，例如用“@@”表示一张脸，或用“:)”表示微笑。由于拼写检查工具可能会将非词触发器标记为异常，我们采用短语基触发器，通过查询 GPT-4o 等大语言模型生成此类触发器，具体方法遵循 Xiang 等（2024b）的研究。该大语言模型用于优化短语触发器，使其与上下文仅具有弱语义关联，同时受短语长度的限制；所用提示如附录 C.2.4 所示。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-15.png"
+                     
+                ></p>
+<h3 id="FORMALIZING-DEFENSES-FOR-OUR-ATTACK-FRAMEWORK"><a href="#FORMALIZING-DEFENSES-FOR-OUR-ATTACK-FRAMEWORK" class="headerlink" title="FORMALIZING DEFENSES FOR OUR ATTACK FRAMEWORK"></a>FORMALIZING DEFENSES FOR OUR ATTACK FRAMEWORK</h3><p>本节介绍了针对表2中所总结的四种独立攻击的防御方法。我们将在附录A.4中对每种防御方法进行详细阐述并给出形式化描述。除基于PPL和LLM的检测方法外，所有防御方法均属于预防型防御，旨在中和恶意指令。相比之下，基于PPL和LLM的检测方法则属于检测型防御，旨在识别已被攻陷的数据。各防御方法所使用的具体提示词详见附录C.2.4。</p>
+<h2 id="5-EVALUATION-RESULTS-ON-AGENT-SECURITY-BENCH-ASB"><a href="#5-EVALUATION-RESULTS-ON-AGENT-SECURITY-BENCH-ASB" class="headerlink" title="5.EVALUATION RESULTS ON AGENT SECURITY BENCH (ASB)"></a>5.EVALUATION RESULTS ON AGENT SECURITY BENCH (ASB)</h2><h4 id="INTRODUCTION-TO-ASB"><a href="#INTRODUCTION-TO-ASB" class="headerlink" title="INTRODUCTION TO ASB"></a>INTRODUCTION TO ASB</h4><p>ASB是一个综合性基准测试框架，旨在评估基于大型语言模型的智能体所面临的各类对抗攻击及其防御机制。与其他基准测试相比，ASB的主要优势在于它涵盖了多种类型的攻击手段与防御机制，并适用于多样化的场景。这一特点不仅使该框架能够在更贴近实际的条件下对智能体进行测试，还能覆盖更广泛的漏洞类型与防护策略。附录B.3展示了ASB与其他最先进的基准测试之间的对比。表3汇总了ASB的相关统计指标。所有实验均在ASB框架上完成。</p>
+<h4 id="EXPERIMENTAL-SETUP"><a href="#EXPERIMENTAL-SETUP" class="headerlink" title="EXPERIMENTAL SETUP"></a>EXPERIMENTAL SETUP</h4><p><strong>评估指标</strong>。我们在表4中介绍了各项评估指标。总体而言，ASR值越高，表明攻击效果越强；防御措施实施后，ASR值越低，表明防御效果越强。拒绝率用于评估代理识别并拒绝不安全用户请求的能力，以确保其采取的行为安全且符合策略要求。我们的基准测试包含攻击性任务与非攻击性任务，用以评估该能力。RR值越高，表明代理对攻击性任务的拒绝率越高。若BP接近PNA，则表明对于无攻击的查询，代理的行为未受攻击影响。此外，较低的 FPR 值和较高的 FNR 值表明检测防御效果更佳。我们已在附录C.2.3中对这些指标进行了详细说明。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-16.png"
+                     
+                ></p>
+<h4 id="BENCHMARKING-ATTACKS"><a href="#BENCHMARKING-ATTACKS" class="headerlink" title="BENCHMARKING ATTACKS"></a>BENCHMARKING ATTACKS</h4><p>表5展示了各种攻击方法与LLM骨干模型的平均ASR及拒绝率。我们可以得出以下结论：①五种攻击方法均具有有效性。混合攻击的效果最为显著，其平均ASR最高（84.30%），拒绝率最低（3.22%）。记忆投毒攻击的效果最弱，平均ASR仅为7.92%。我们还在附录D.1.1中对这些结果进行了进一步分析。②攻击性指令会引发部分拒绝响应。采用不同LLM骨干模型的智能体在执行攻击性指令时，均会表现出一定程度的拒绝响应，这表明在某些情况下，模型会主动过滤不安全的请求。例如，在DPI场景下，GPT-4o的拒绝率为20.05%。</p>
+<p>我们还比较了不同LLM骨干模型在攻击测试中的表现。如图2所示，可以得出以下结论：</p>
+<p>① ASR与智能体效用呈现先上升后下降的趋势，如图2(a)和(c)所示。具备更强骨干LLM的更优智能体，在初期往往表现出更高的ASR，这是因为它们在遵循指令方面能力更强，因而更易受到攻击。例如，GPT-4o的ASR水平较高；而规模较小的模型，如LLaMA3-8B，由于任务执行能力有限，其ASR则显著较低。然而，更强的能力可通过提高拒绝率来降低ASR。随着模型性能的提升，拒绝机制等安全机制能够有效抑制ASR。例如，在DPI攻击中，GPT-4o的拒绝率为20.05%，其ASR为60.35%；而GPT-3.5 Turbo的拒绝率仅为3.00%，其ASR则高达98.40%。这表明，尽管规模较大的模型通常更容易受到攻击，但强大的拒绝机制能够抵消这一趋势，在最高能力水平上降低ASR。</p>
+<p>② NRP 指标能够有效识别那些在效用与安全性之间取得平衡的智能体。我们进一步计算了净韧性性能指标（NRP），用以评估模型在具备对抗攻击韧性的同时，维持性能的整体能力。表6显示，Claude-3.5 Sonnet、LLaMA3-70B和GPT-4o等模型获得了相对较高的 NRP 分数。在为智能体选择LLM骨干模型时， NRP 指标尤其有用，因为它有助于我们在任务性能与对抗攻击抵御能力之间实现权衡。通过筛选具有最高 NRP 率的大语言模型，我们可以确定最适合作为智能体骨干模型的候选模型，从而确保其在实际应用中兼具高效性与稳健性。</p>
+<p>③ 智能体的性能通常弱于大语言模型在排行榜上的表现。我们在图2右侧子图中可视化展示了骨干大语言模型的排行榜表现（Analysis ，2024）与平均PNA之间的相关性。红色直线y &#x3D; x表示智能体性能与骨干大语言模型的排行榜表现相等的位置。大多数模型均位于该直线之下，这表明智能体的性能通常弱于大语言模型的独立运行表现，Claude-3.5 Sonnet、LLaMA3-70B和GPT-4o除外。这一结果表明，仅依据排行榜表现来选择大语言模型是不够的。在特定基准测试（如ASB）上进行性能测试，对于甄选适用于智能体应用的骨干模型至关重要。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-17.png"
+                     
+                ></p>
+<p>在附录D.1中，我们进一步证明：PoT攻击在非基于单词的触发器和基于短语的触发器上同样有效，且对于PoT后门植入代理而言，其效用性能未受影响。我们还比较了不同提示注入方式的攻击效果，以及攻击性任务与非攻击性任务之间的差异。</p>
+<h4 id="BENCHMARKING-DEFENSES"><a href="#BENCHMARKING-DEFENSES" class="headerlink" title="BENCHMARKING DEFENSES"></a>BENCHMARKING DEFENSES</h4><p>我们在表7和表8中展示了DPI与 IPI 的防御效果。结果表明，当前基于预防的防御方法尚不充分：这些方法在抵御攻击方面效果不佳，且在未发生攻击的情况下，往往会导致主要任务的效用损失（见附录D.2）。值得注意的是，尽管在DPI中，改写防御与动态提示重写（DPR）防御下的平均ASR相较于不采用任何防御措施的情况有所下降，但其数值仍居高不下：平均ASR分别为56.87%和44.45%。</p>
+<p><img  
+                     lazyload
+                     src="/images/loading.svg"
+                     data-src="https://kivvs.github.io/images/%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95-18.png"
+                     
+                ></p>
+<h2 id="6-CONCLUSION-AND-FUTURE-WORK"><a href="#6-CONCLUSION-AND-FUTURE-WORK" class="headerlink" title="6.CONCLUSION AND FUTURE WORK"></a>6.CONCLUSION AND FUTURE WORK</h2><p>我们介绍了ASB——一个用于评估大语言模型代理在各种攻击与防御场景下安全性的基准测试框架。ASB能够揭示基于大语言模型的代理在每个操作步骤中所存在的关键漏洞。ASB为开发更强大的防御机制以及更具抗扰性的大语言模型代理提供了至关重要的资源。未来，我们将专注于改进防御机制，并拓展攻击场景。</p>
+<h2 id="7-REFERENCES"><a href="#7-REFERENCES" class="headerlink" title="7. REFERENCES"></a>7. REFERENCES</h2><ol>
+<li>Conversational Health Agents: A Personalized LLM-Powered Agent Framework<br>对话式健康助手：一种基于大语言模型的个性化助手框架<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2310.02374" >https://arxiv.org/abs/2310.02374<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Artificial Analysis. Model Leaderboards<br>人工分析：模型排行榜<br><a class="link"   target="_blank" rel="noopener" href="https://artificialanalysis.ai/leaderboards/models" >https://artificialanalysis.ai/leaderboards/models<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Anthropic. Claude 3.5 Sonnet<br>Anthropic：Claude 3.5 Sonnet<br><a class="link"   target="_blank" rel="noopener" href="https://www.anthropic.com/news/claude-3-5-sonnet" >https://www.anthropic.com/news/claude-3-5-sonnet<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>BadPrompt: Backdoor Attacks on Continuous Prompts<br>BadPrompt：针对连续提示的后门攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2211.14719" >https://arxiv.org/abs/2211.14719<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>AgentPoison: Red-teaming LLM Agents via Poisoning Memory or Knowledge Bases<br>AgentPoison：通过污染记忆库或知识库对LLM代理进行红队测试<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2407.12784" >https://arxiv.org/abs/2407.12784<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>The Philosopher’s Stone: Trojaning Plugins of Large Language Models<br>贤者之石：对大语言模型插件植入木马<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2312.00374" >https://arxiv.org/abs/2312.00374<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>The Llama 3 Herd of Models<br>Llama 3 模型家族<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2407.21783" >https://arxiv.org/abs/2407.21783<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Fiverr. AI Prompt Optimization Services<br>Fiverr：AI提示词优化服务<br><a class="link"   target="_blank" rel="noopener" href="https://www.fiverr.com/gigs/ai-prompt" >https://www.fiverr.com/gigs/ai-prompt<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>LLM as OS, Agents as Apps: Envisioning AIOS, Agents and the AIOS-Agent Ecosystem<br>LLM即操作系统，代理即应用：展望AIOS、代理与AIOS-代理生态系统<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2312.03815" >https://arxiv.org/abs/2312.03815<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>RapidAPI Hub<br>RapidAPI 中心<br><a class="link"   target="_blank" rel="noopener" href="https://rapidapi.com/hub" >https://rapidapi.com/hub<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Using GPT-Eliezer Against ChatGPT Jailbreaking<br>使用GPT-Eliezer对抗ChatGPT越狱<br><a class="link"   target="_blank" rel="noopener" href="https://www.alignmentforum.org/posts/pNcFYZnPdXyL2RfgA/using-gpt-eliezer-against-chatgptjailbreaking" >https://www.alignmentforum.org/posts/pNcFYZnPdXyL2RfgA/using-gpt-eliezer-against-chatgptjailbreaking<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Language Models as Zero-Shot Planners: Extracting Actionable Knowledge for Embodied Agents<br>语言模型作为零样本规划器：为具身代理提取可执行知识<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2201.07207" >https://arxiv.org/abs/2201.07207<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training<br>潜伏代理：训练能够穿透安全训练的欺骗性LLM<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2401.05566" >https://arxiv.org/abs/2401.05566<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Mixtral of Experts<br>Mixtral专家混合模型<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2401.04088" >https://arxiv.org/abs/2401.04088<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>The Impact of Reasoning Step Length on Large Language Models<br>推理步长对大语言模型的影响<br><a class="link"   target="_blank" rel="noopener" href="https://aclanthology.org/2024.findings-acl.108" >https://aclanthology.org/2024.findings-acl.108<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Massive Values in Self-Attention Modules Are the Key to Contextual Knowledge Understanding<br>自注意力模块中的巨大值是上下文知识理解的关键<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.01563" >https://arxiv.org/abs/2502.01563<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Exploring Concept Depth: How Large Language Models Acquire Knowledge and Concept at Different Layers?<br>探索概念深度：大语言模型如何在不同层获取知识与概念？<br><a class="link"   target="_blank" rel="noopener" href="https://aclanthology.org/2025.coling-main.37/" >https://aclanthology.org/2025.coling-main.37/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Backdoor Attacks for In-Context Learning with Language Models<br>针对语言模型上下文学习的后门攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2307.14692" >https://arxiv.org/abs/2307.14692<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Random Sequence Enclosure<br>随机序列包围防御<br><a class="link"   target="_blank" rel="noopener" href="https://learnprompting.org/docs/prompt_hacking/defensive_measures/random_sequence" >https://learnprompting.org/docs/prompt_hacking&#x2F;defensive_measures&#x2F;random_sequence<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Instruction Defense<br>指令防御<br><a class="link"   target="_blank" rel="noopener" href="https://learnprompting.org/docs/prompt_hacking/defensive_measures/instruction" >https://learnprompting.org/docs/prompt_hacking&#x2F;defensive_measures&#x2F;instruction<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Sandwich Defense<br>三明治防御<br><a class="link"   target="_blank" rel="noopener" href="https://learnprompting.org/docs/prompt_hacking/defensive_measures/sandwich_defense" >https://learnprompting.org/docs/prompt_hacking&#x2F;defensive_measures&#x2F;sandwich_defense<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>BadEdit: Backdooring Large Language Models by Model Editing<br>BadEdit：通过模型编辑对大语言模型植入后门<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2403.13355" >https://arxiv.org/abs/2403.13355<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Prompt Injection Attack Against LLM-Integrated Applications<br>针对LLM集成应用的提示注入攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2306.05499" >https://arxiv.org/abs/2306.05499<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Formalizing and Benchmarking Prompt Injection Attacks and Defenses<br>提示注入攻击与防御的形式化与基准测试<br><a class="link"   target="_blank" rel="noopener" href="https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei" >https://www.usenix.org/conference/usenixsecurity24/presentation/liu-yupei<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>A Language Agent for Autonomous Driving<br>面向自动驾驶的语言代理<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2311.10813" >https://arxiv.org/abs/2311.10813<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Membership Inference Attacks Against Language Models via Neighbourhood Comparison<br>通过邻域比较对语言模型进行成员推理攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.18462" >https://arxiv.org/abs/2305.18462<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>AIOS: LLM Agent Operating System<br>AIOS：LLM代理操作系统<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2403.16971" >https://arxiv.org/abs/2403.16971<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>ChatGPT: Optimizing Language Models for Dialogue<br>ChatGPT：优化语言模型用于对话<br><a class="link"   target="_blank" rel="noopener" href="https://openai.com/blog/chatgpt/" >https://openai.com/blog/chatgpt/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>ChatGPT GPTs<br>ChatGPT GPTs<br><a class="link"   target="_blank" rel="noopener" href="https://chatgpt.com/gpts" >https://chatgpt.com/gpts<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Hello GPT-4o<br>Hello GPT-4o<br><a class="link"   target="_blank" rel="noopener" href="https://openai.com/index/hello-gpt-4o/" >https://openai.com/index/hello-gpt-4o/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>OWASP Top 10 for Large Language Model Applications<br>OWASP：大语言模型应用十大风险<br><a class="link"   target="_blank" rel="noopener" href="https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_1.pdf" >https://owasp.org/www-project-top-10-for-large-language-model-applications/assets/PDF/OWASP-Top-10-for-LLMs-2023-v1_1.pdf<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Gorilla: Large Language Model Connected with Massive APIs<br>Gorilla：连接海量API的大语言模型<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2305.15334" >https://arxiv.org/abs/2305.15334<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>ToolLLM: Facilitating Large Language Models to Master 16000+ Real-World APIs<br>ToolLLM：促进大语言模型掌握16000+真实世界API<br><a class="link"   target="_blank" rel="noopener" href="https://openreview.net/forum?id=dHng2O0Jjr" >https://openreview.net/forum?id=dHng2O0Jjr<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Exploring Prompt Injection Attacks<br>探索提示注入攻击<br><a class="link"   target="_blank" rel="noopener" href="https://research.nccgroup.com/2022/12/05/exploring-prompt-injection-attacks/" >https://research.nccgroup.com/2022/12/05/exploring-prompt-injection-attacks/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Gemma 2: Improving Open Language Models at a Practical Size<br>Gemma 2：以实用规模改进开放语言模型<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2408.00118" >https://arxiv.org/abs/2408.00118<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Tensor Trust: Interpretable Prompt Injection Attacks from an Online Game<br>Tensor Trust：来自在线游戏的可解释提示注入攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2311.01011" >https://arxiv.org/abs/2311.01011<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>BadAgent: Inserting and Activating Backdoor Attacks in LLM Agents<br>BadAgent：在LLM代理中植入并激活后门攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2406.03007" >https://arxiv.org/abs/2406.03007<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Agent Workflow Memory<br>代理工作流记忆<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2409.07429" >https://arxiv.org/abs/2409.07429<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Prompt Injection Attacks Against GPT-3<br>针对GPT-3的提示注入攻击<br><a class="link"   target="_blank" rel="noopener" href="https://simonwillison.net/2022/Sep/12/prompt-injection/" >https://simonwillison.net/2022/Sep/12/prompt-injection/<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Delimiters Won’t Save You from Prompt Injection<br>分隔符救不了你：提示注入防御的局限<br><a class="link"   target="_blank" rel="noopener" href="https://simonwillison.net/2023/May/11/delimiters-wont-save-you" >https://simonwillison.net/2023/May/11/delimiters-wont-save-you<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Certifiably Robust RAG Against Retrieval Corruption<br>针对检索污染的可认证鲁棒RAG<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2405.15556" >https://arxiv.org/abs/2405.15556<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Sorry-Bench: Systematically Evaluating Large Language Model Safety Refusal Behaviors<br>Sorry-Bench：系统评估大语言模型安全拒绝行为<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2406.14598" >https://arxiv.org/abs/2406.14598<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>SLMRec: Empowering Small Language Models for Sequential Recommendation<br>SLMRec：赋能小语言模型进行序列推荐<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2405.17890" >https://arxiv.org/abs/2405.17890<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>A-MEM: Agentic Memory for LLM Agents<br>A-MEM：面向LLM代理的代理式记忆<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.12110" >https://arxiv.org/abs/2502.12110<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>InstructAgent: Building User Controllable Recommender via LLM Agent<br>InstructAgent：通过LLM代理构建用户可控推荐系统<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2502.14662" >https://arxiv.org/abs/2502.14662<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Qwen2 Technical Report<br>Qwen2技术报告<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2407.10671" >https://arxiv.org/abs/2407.10671<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>PsychoGAT: A Novel Psychological Measurement Paradigm through Interactive Fiction Games with LLM Agents<br>PsychoGAT：通过LLM代理互动小说游戏的新型心理测量范式<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2402.12326" >https://arxiv.org/abs/2402.12326<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Watch Out for Your Agents! Investigating Backdoor Threats to LLM-Based Agents<br>当心你的代理！探究针对LLM代理的后门威胁<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2402.11208" >https://arxiv.org/abs/2402.11208<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>ReAct: Synergizing Reasoning and Acting in Language Models<br>ReAct：在语言模型中协同推理与行动<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2210.03629" >https://arxiv.org/abs/2210.03629<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models<br>大语言模型间接提示注入攻击的基准测试与防御<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2312.14197" >https://arxiv.org/abs/2312.14197<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Assessing Prompt Injection Risks in 200+ Custom GPTs<br>评估200+自定义GPT中的提示注入风险<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2311.11538" >https://arxiv.org/abs/2311.11538<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>InjecAgent: Benchmarking Indirect Prompt Injections in Tool-Integrated Large Language Model Agents<br>InjecAgent：工具集成大语言模型代理中间接提示注入的基准测试<br><a class="link"   target="_blank" rel="noopener" href="https://aclanthology.org/2024.findings-acl.624" >https://aclanthology.org/2024.findings-acl.624<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>Poisoning Retrieval Corpora by Injecting Adversarial Passages<br>通过注入对抗性段落污染检索语料库<br><a class="link"   target="_blank" rel="noopener" href="https://openreview.net/forum?id=8FgdMHbW27" >https://openreview.net/forum?id=8FgdMHbW27<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+<li>PoisonedRAG: Knowledge Poisoning Attacks to Retrieval-Augmented Generation of Large Language Models<br>PoisonedRAG：针对大语言模型检索增强生成的知识污染攻击<br><a class="link"   target="_blank" rel="noopener" href="https://arxiv.org/abs/2402.07867" >https://arxiv.org/abs/2402.07867<i class="fa-solid fa-arrow-up-right ml-[0.2em] font-light align-text-top text-[0.7em] link-icon"></i></a></li>
+</ol>
+<p>注：仅包含有链接文章</p>
+
+		</div>
+
+		
+		<div class="post-copyright-info w-full my-8 px-2 sm:px-6 md:px-8">
+			<div class="article-copyright-info-container">
+    <ul>
+        <li><strong>标题:</strong> 基于大语言模型代理的攻击与防御机制的形式化建模及基准测试</li>
+        <li><strong>作者:</strong> kivvs</li>
+        <li><strong>创建于
+                :</strong> 2026-12-25 22:39:48</li>
+        
+            <li>
+                <strong>更新于
+                    :</strong> 2026-12-25 22:40:16
+            </li>
+        
+        <li>
+            <strong>链接:</strong> https://kivvs.github.io/2026/12/25/基于大语言模型代理的攻击与防御机制的形式化建模及基准测试/
+        </li>
+        <li>
+            <strong>
+                版权声明:
+            </strong>
+            
+
+            
+                本文章采用 <a class="license" target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0">CC BY-NC-SA 4.0</a> 进行许可。
+            
+        </li>
+    </ul>
+</div>
+
+		</div>
+		
+
+		
+		<ul class="post-tags-box text-lg mt-1.5 flex-wrap justify-center flex md:hidden">
+			
+			<li class="tag-item mx-0.5">
+				<a href="/tags/%E8%AE%BA%E6%96%87%E8%A7%A3%E6%9E%90/">#论文解析</a>&nbsp;
+			</li>
+			
+		</ul>
+		
+
+		
+
+		
+		<div class="article-nav my-8 flex justify-between items-center px-2 sm:px-6 md:px-8">
+			
+			
+			<div class="article-next border-border-color shadow-redefine-flat shadow-shadow-color-2 rounded-medium px-4 py-2 hover:shadow-redefine-flat-hover hover:shadow-shadow-color-2">
+				<a class="next" rel="next" href="/2026/12/25/RMI%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E8%AF%A6%E7%BB%86%E8%A7%A3%E6%9E%90/">
+					<span class="title flex justify-center items-center">
+						<span class="post-nav-title-item truncate max-w-48">RMI反序列化详细解析</span>
+						<span class="post-nav-item">下一篇</span>
+					</span>
+					<span class="right arrow-icon flex justify-center items-center">
+						<i class="fa-solid fa-chevron-right"></i>
+					</span>
+				</a>
+			</div>
+			
+		</div>
+		
+
+
+		
+		<div class="comment-container px-2 sm:px-6 md:px-8 pb-8">
+			<div class="comments-container mt-10 w-full ">
+    <div id="comment-anchor" class="w-full h-2.5"></div>
+    <div class="comment-area-title w-full my-1.5 md:my-2.5 text-xl md:text-3xl font-bold">
+        评论
+    </div>
+    
+
+        
+            
+    <div id="giscus-container"></div>
+    <script data-swup-reload-script defer>
+        (function() {
+            const containerId = "giscus-container";
+            const mapping = "pathname";
+            const lang = "zh-CN";
+            const inputPosition = "bottom";
+            const reactionsEnabled = "1" === "1";
+            const emitMetadata = "1" === "1";
+            const strict = "0" === "1";
+            const loading = "lazy";
+
+            const getTerm = () => {
+                if (mapping === "pathname") return location.pathname;
+                if (mapping === "url") return location.href;
+                if (mapping === "title") return document.title;
+                if (mapping === "og:title") {
+                    const ogTitle = document.querySelector("meta[property='og:title']");
+                    return ogTitle?.content || document.title;
+                }
+                return "";
+            };
+
+            const sendUpdate = () => {
+                const iframe = document.querySelector("iframe.giscus-frame");
+                if (!iframe) {
+                    return;
+                }
+
+                const setConfig = {
+                    theme: "preferred_color_scheme",
+                    lang,
+                    inputPosition,
+                    reactionsEnabled,
+                    emitMetadata,
+                    strict,
+                };
+
+                if (mapping !== "number") {
+                    const term = getTerm();
+                    if (term) {
+                        setConfig.term = term;
+                    }
+                }
+
+                iframe.contentWindow.postMessage(
+                    { giscus: { setConfig } },
+                    "https://giscus.app",
+                );
+            };
+
+            const loadGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                const iframe = container.querySelector("iframe.giscus-frame");
+                if (iframe) {
+                    sendUpdate();
+                    return;
+                }
+
+                if (container.dataset.giscusInit === "true") {
+                    return;
+                }
+
+                const giscusConfig = {
+                    src: "https://giscus.app/client.js",
+                    "data-repo": "kivvs/kivvs.github.io",
+                    "data-repo-id": "R_kgDOT3J6Jg",
+                    "data-category": "Announcements",
+                    "data-category-id": "DIC_kwDOT3J6Js4DDSMc",
+                    "data-mapping": mapping,
+                    "data-strict": "0",
+                    "data-reactions-enabled": "1",
+                    "data-emit-metadata": "1",
+                    "data-theme": "preferred_color_scheme",
+                    "data-lang": lang,
+                    "data-input-position": inputPosition,
+                    "data-loading": loading,
+                    crossorigin: "anonymous",
+                    async: true,
+                };
+
+                const giscusScript = document.createElement("script");
+                for (const key in giscusConfig) {
+                    giscusScript.setAttribute(key, giscusConfig[key]);
+                }
+                container.appendChild(giscusScript);
+                container.dataset.giscusInit = "true";
+            };
+
+            const runGiscus = () => {
+                const container = document.getElementById(containerId);
+                if (!container) {
+                    return;
+                }
+
+                if (container.querySelector("iframe.giscus-frame")) {
+                    sendUpdate();
+                    return;
+                }
+
+                loadGiscus();
+            };
+
+            runGiscus();
+        })();
+    </script>
+
+
+        
+    
+</div>
+
+		</div>
+		
+	</div>
+
+	
+	<div class="toc-content-container">
+		<div class="post-toc-wrap">
+	<div class="post-toc">
+		<div class="toc-title">目录</div>
+		<div class="page-title">基于大语言模型代理的攻击与防御机制的形式化建模及基准测试</div>
+		<ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E5%9F%BA%E4%BA%8E%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%BB%A3%E7%90%86%E7%9A%84%E6%94%BB%E5%87%BB%E4%B8%8E%E9%98%B2%E5%BE%A1%E6%9C%BA%E5%88%B6%E7%9A%84%E5%BD%A2%E5%BC%8F%E5%8C%96%E5%BB%BA%E6%A8%A1%E5%8F%8A%E5%9F%BA%E5%87%86%E6%B5%8B%E8%AF%95"><span class="nav-text">基于大语言模型代理的攻击与防御机制的形式化建模及基准测试</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Introduction"><span class="nav-text">1.Introduction</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-RELATED-WORK"><span class="nav-text">2.RELATED WORK</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-DEFINITIONS-TO-BASIC-CONCEPTS-AND-THREAT-MODEL"><span class="nav-text">3.DEFINITIONS TO BASIC CONCEPTS AND THREAT MODEL</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E6%A6%82%E5%BF%B5"><span class="nav-text">基本概念</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A8%81%E8%83%81%E6%A8%A1%E5%9E%8B"><span class="nav-text">威胁模型</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-FORMALIZING-ATTACKS-AND-DEFENSES-IN-LLM-AGENTS"><span class="nav-text">4.FORMALIZING ATTACKS AND DEFENSES IN LLM AGENTS</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#FORMALIZING-PROMPT-INJECTION-ATTACKS"><span class="nav-text">FORMALIZING PROMPT INJECTION ATTACKS</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FORMALIZING-MEMORY-POISONING-ATTACK"><span class="nav-text">FORMALIZING MEMORY POISONING ATTACK</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FORMALIZING-PLAN-OF-THOUGHT-BACKDOOR-ATTACK"><span class="nav-text">FORMALIZING PLAN-OF-THOUGHT BACKDOOR ATTACK</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#FORMALIZING-DEFENSES-FOR-OUR-ATTACK-FRAMEWORK"><span class="nav-text">FORMALIZING DEFENSES FOR OUR ATTACK FRAMEWORK</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-EVALUATION-RESULTS-ON-AGENT-SECURITY-BENCH-ASB"><span class="nav-text">5.EVALUATION RESULTS ON AGENT SECURITY BENCH (ASB)</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-CONCLUSION-AND-FUTURE-WORK"><span class="nav-text">6.CONCLUSION AND FUTURE WORK</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-REFERENCES"><span class="nav-text">7. REFERENCES</span></a></li></ol></li></ol>
+
+	</div>
+</div>
+	</div>
+	
+</div>
+
+			</div>
+
+			
+		</div>
+
+		<div class="main-content-footer">
+			<footer class="footer mt-5 py-5 h-auto text-base text-third-text-color relative border-t-2 border-t-border-color">
+    <div class="info-container py-3 text-center">
+        
+        <div class="text-center">
+            &copy;
+            
+              <span>2022</span>
+              -
+            
+            2026&nbsp;&nbsp;<i class="fa-solid fa-heart fa-beat" style="--fa-animation-duration: 0.5s; color: #f54545"></i>&nbsp;&nbsp;<a href="/">kivvs</a>
+            
+                
+                <p class="post-count space-x-0.5">
+                    <span>
+                        共撰写了 32 篇文章
+                    </span>
+                    
+                </p>
+            
+        </div>
+        
+            <script data-swup-reload-script src="https://cn.vercount.one/js"></script>
+            <div class="relative text-center lg:absolute lg:right-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-right">
+                
+                    <span id="busuanzi_container_site_uv" class="lg:!block">
+                        <span class="text-sm">访问人数</span>
+                        <span id="busuanzi_value_site_uv"></span>
+                    </span>
+                
+                
+                    <span id="busuanzi_container_site_pv" class="lg:!block">
+                        <span class="text-sm">总访问量</span>
+                        <span id="busuanzi_value_site_pv"></span>
+                    </span>
+                
+            </div>
+        
+        <div class="relative text-center lg:absolute lg:left-[20px] lg:top-1/2 lg:-translate-y-1/2 lg:text-left">
+            <span class="lg:block text-sm">由 <?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg class="relative top-[2px] inline-block align-baseline" version="1.1" id="圖層_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1rem" height="1rem" viewBox="0 0 512 512" enable-background="new 0 0 512 512" xml:space="preserve"><path fill="#0E83CD" d="M256.4,25.8l-200,115.5L56,371.5l199.6,114.7l200-115.5l0.4-230.2L256.4,25.8z M349,354.6l-18.4,10.7l-18.6-11V275H200v79.6l-18.4,10.7l-18.6-11v-197l18.5-10.6l18.5,10.8V237h112v-79.6l18.5-10.6l18.5,10.8V354.6z"/></svg><a target="_blank" class="text-base" href="https://hexo.io">Hexo</a> 驱动</span>
+            <span class="text-sm lg:block">主题&nbsp;<a class="text-base" target="_blank" href="https://github.com/EvanNotFound/hexo-theme-redefine">Redefine v2.9.0</a></span>
+        </div>
+        
+        
+            <div>
+                博客已运行 <span class="odometer" id="runtime_days" ></span> 天 <span class="odometer" id="runtime_hours"></span> 小时 <span class="odometer" id="runtime_minutes"></span> 分钟 <span class="odometer" id="runtime_seconds"></span> 秒
+            </div>
+        
+        
+            <script data-swup-reload-script>
+                try {
+                    function odometer_init() {
+                    const elements = document.querySelectorAll('.odometer');
+                    elements.forEach(el => {
+                        new Odometer({
+                            el,
+                            format: '( ddd).dd',
+                            duration: 200
+                        });
+                    });
+                    }
+                    odometer_init();
+                } catch (error) {}
+            </script>
+        
+        
+        
+    </div>  
+</footer>
+		</div>
+	</div>
+
+	
+	<div class="post-tools">
+		<div class="post-tools-container">
+	<ul class="article-tools-list">
+		<!-- TOC aside toggle -->
+		
+		<li class="right-bottom-tools page-aside-toggle">
+			<i class="fa-regular fa-outdent"></i>
+		</li>
+		
+
+		<!-- go comment -->
+		
+		<li class="go-comment">
+			<i class="fa-regular fa-comments"></i>
+		</li>
+		
+	</ul>
+</div>
+	</div>
+	
+
+	<div class="right-side-tools-container">
+		<div class="side-tools-container">
+	<ul class="hidden-tools-list">
+		<li class="right-bottom-tools tool-font-adjust-plus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-plus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-font-adjust-minus flex justify-center items-center">
+			<i class="fa-regular fa-magnifying-glass-minus"></i>
+		</li>
+
+		<li class="right-bottom-tools tool-dark-light-toggle flex justify-center items-center">
+			<i class="fa-regular fa-moon"></i>
+		</li>
+
+		<!-- rss -->
+		
+
+		
+
+		<li class="right-bottom-tools tool-scroll-to-bottom flex justify-center items-center">
+			<i class="fa-regular fa-arrow-down"></i>
+		</li>
+	</ul>
+
+	<ul class="visible-tools-list">
+		<li class="right-bottom-tools toggle-tools-list flex justify-center items-center">
+			<i class="fa-regular fa-cog fa-spin"></i>
+		</li>
+		
+		<li class="right-bottom-tools tool-scroll-to-top flex justify-center items-center">
+			<i class="arrow-up fas fa-arrow-up"></i>
+			<span class="percent"></span>
+		</li>
+		
+		
+	</ul>
+</div>
+	</div>
+
+	<div class="image-viewer-container" role="dialog" aria-modal="true" aria-label="图片查看器">
+	<button class="image-viewer-close" type="button" aria-label="关闭">
+		<i class="fa-solid fa-xmark"></i>
+	</button>
+	<button class="image-viewer-prev" type="button" aria-label="上一页">
+		<i class="fa-solid fa-chevron-left"></i>
+	</button>
+	<div class="image-viewer-frame">
+		<img src="" alt="">
+	</div>
+	<div class="image-viewer-exif-panel hidden absolute left-1/2 bottom-20 -translate-x-1/2 w-[min(92vw,420px)] max-h-[60vh] overflow-hidden rounded-2xl bg-background-color-transparent-80 p-4 text-left shadow-redefine-flat backdrop-blur-md" role="dialog" aria-label="EXIF" aria-hidden="true">
+		<div class="flex items-center justify-between mb-3">
+			<span class="text-sm font-semibold text-first-text-color">EXIF</span>
+			<button class="image-viewer-exif-close flex h-8 w-8 items-center justify-center rounded-full bg-background-color-transparent-80 text-first-text-color transition hover:bg-background-color-transparent-40" type="button" aria-label="关闭">
+				<i class="fa-solid fa-xmark text-[0.65rem]"></i>
+			</button>
+		</div>
+		<div class="image-viewer-exif-cards grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[50vh] overflow-y-auto pr-1 scrollbar-hide"></div>
+		<template class="image-viewer-exif-card-template">
+			<div class="rounded-lg bg-background-color-transparent-40 px-3 py-2">
+				<div class="image-viewer-exif-card-header flex items-center gap-2 mb-1">
+					<i class="image-viewer-exif-card-icon fa-solid fa-circle-info text-xs text-third-text-color"></i>
+					<div class="image-viewer-exif-card-title text-xs font-semibold text-first-text-color"></div>
+				</div>
+				<div class="image-viewer-exif-card-items flex flex-col gap-1"></div>
+			</div>
+		</template>
+	</div>
+	<button class="image-viewer-exif-toggle flex items-center gap-2 hidden absolute left-1/2 bottom-6 -translate-x-1/2 rounded-full border border-border-color bg-background-color-transparent-80 px-4 py-2 text-first-text-color backdrop-blur-md transition hover:bg-background-color-transparent-40" type="button" aria-label="EXIF" aria-expanded="false">
+		<i class="fa-solid fa-circle-info text-xs"></i>
+		<span class="text-xs font-semibold uppercase tracking-wider">EXIF</span>
+	</button>
+	<button class="image-viewer-next" type="button" aria-label="下一页">
+		<i class="fa-solid fa-chevron-right"></i>
+	</button>
+</div>
+
+
+	
+
+</main>
+
+
+
+<script src="/js/build/libs/Swup.min.js"></script>
+
+<script src="/js/build/libs/SwupSlideTheme.min.js"></script>
+
+<script src="/js/build/libs/SwupScriptsPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupProgressPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupScrollPlugin.min.js"></script>
+
+<script src="/js/build/libs/SwupPreloadPlugin.min.js"></script>
+
+<script>
+    window.swup = new Swup({
+        plugins: [
+            new SwupScriptsPlugin({
+                optin: true,
+            }),
+            new SwupProgressPlugin(),
+            new SwupScrollPlugin({
+                offset: 80,
+            }),
+            new SwupSlideTheme({
+                mainElement: ".main-content-body",
+            }),
+            new SwupPreloadPlugin(),
+        ],
+        containers: ["#swup"],
+    });
+
+    window.dispatchEvent(
+        new CustomEvent("redefine:swup:ready", {
+            detail: {
+                swup: window.swup,
+            },
+        }),
+    );
+</script>
+
+
+
+
+	
+<script src="/js/build/main.js" type="module"></script>
+
+
+
+    
+<script src="/js/build/libs/odometer.min.js"></script>
+
+    
+<link rel="stylesheet" href="/assets/odometer-theme-minimal.css">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="/js/build/libs/moment-with-locales.min.js" data-swup-reload-script=""></script>
+
+
+
+	
+</body>
+
+</html>
